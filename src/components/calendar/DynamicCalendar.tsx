@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useDynamicCrud, useGetDynamicItems } from "../../utils/dynamic";
+import { formatLongDay, toDayKey } from "./calendarDate";
+import { toRecordPayload } from "./calendarPayload";
 import "./dynamic-calendar.css";
 
 export interface CalendarEvent {
@@ -122,7 +124,7 @@ const DynamicCalendar: React.FC<DynamicCalendarProps> = ({
     sourceRevision,
   );
   const { createDynamicItem, updateDynamicItem, deleteDynamicItem } =
-    useDynamicCrud<CalendarEvent>(schemaName);
+    useDynamicCrud<Record<string, unknown> & { _id: string | number }>(schemaName);
 
   // Check loading state
   const loading = !rawData;
@@ -194,8 +196,8 @@ const DynamicCalendar: React.FC<DynamicCalendarProps> = ({
   };
 
   const getEventsForDate = (date: Date): CalendarEvent[] => {
-    const dateStr = date.toISOString().split("T")[0];
-    return events.filter((event) => event.date === dateStr);
+    const day = toDayKey(date);
+    return events.filter((event) => toDayKey(event.date) === day);
   };
 
   const isToday = (date: Date): boolean => {
@@ -221,7 +223,7 @@ const DynamicCalendar: React.FC<DynamicCalendarProps> = ({
 
   const handleDayClick = (date: Date) => {
     if (enableCreate) {
-      const dateStr = date.toISOString().split("T")[0];
+      const dateStr = toDayKey(date) ?? "";
       setSelectedDate(dateStr);
       setFormMode("create");
       setFormData({
@@ -259,9 +261,12 @@ const DynamicCalendar: React.FC<DynamicCalendarProps> = ({
 
     try {
       if (formMode === "create") {
-        createDynamicItem(formData as Partial<CalendarEvent>);
+        createDynamicItem(toRecordPayload(formData, fieldMappings));
       } else if (formMode === "edit" && selectedEvent) {
-        updateDynamicItem(selectedEvent._id, formData);
+        const changes = toRecordPayload(formData, fieldMappings, selectedEvent);
+        if (Object.keys(changes).length > 0) {
+          updateDynamicItem(selectedEvent._id, changes);
+        }
       }
 
       // Close modal
@@ -510,15 +515,7 @@ const DynamicCalendar: React.FC<DynamicCalendarProps> = ({
                       />
                     </svg>
                     <span>
-                      {new Date(selectedEvent.date).toLocaleDateString(
-                        "en-US",
-                        {
-                          weekday: "long",
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        }
-                      )}
+                      {formatLongDay(selectedEvent.date)}
                     </span>
                   </div>
 

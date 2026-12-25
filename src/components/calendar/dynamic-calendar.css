@@ -2,58 +2,39 @@
    Dynamic Calendar - Linear/Vercel/Apple Inspired
    ========================================= */
 
+/* Colours follow the page theme, including its dark mode, not the OS setting. */
 .dynamic-calendar-container {
-  --calendar-radius: 12px;
-  --calendar-border: 1px solid rgba(0, 0, 0, 0.08);
-  --calendar-shadow: 0 1px 2px rgba(0, 0, 0, 0.04),
-    0 2px 6px rgba(0, 0, 0, 0.04);
-  --calendar-bg: #ffffff;
-  --text-primary: #18181b;
-  --text-secondary: #71717a;
-  --text-tertiary: #a1a1aa;
-  --accent-color: #3b82f6;
-  --accent-hover: #2563eb;
-  --today-bg: #eff6ff;
-  --today-border: #3b82f6;
-  --hover-bg: rgba(0, 0, 0, 0.02);
-  --event-hover: rgba(0, 0, 0, 0.04);
+  --calendar-radius: var(--ui-page-radius, 12px);
+  --calendar-line: var(--ui-page-border, #e5e5e5);
+  --calendar-border: 1px solid var(--calendar-line);
+  --calendar-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --calendar-bg: var(--ui-page-surface, #ffffff);
+  --text-primary: var(--ui-page-text, #171717);
+  --text-secondary: var(--ui-page-muted, #737373);
+  --text-tertiary: var(--ui-page-muted, #737373);
+  --accent-color: var(--ui-page-accent, #171717);
+  --accent-foreground: var(--ui-page-accent-foreground, #ffffff);
+  --accent-hover: var(--ui-page-accent, #171717);
+  --today-bg: var(--calendar-bg);
+  --hover-bg: var(--ui-table-hover-background, #fafafa);
 
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
-    Arial, sans-serif;
+  font-family: inherit;
   background: var(--calendar-bg);
   border-radius: var(--calendar-radius);
   border: var(--calendar-border);
   box-shadow: var(--calendar-shadow);
-  padding: 24px;
+  padding: 20px;
   max-width: 100%;
   overflow: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  .dynamic-calendar-container {
-    --calendar-border: 1px solid rgba(255, 255, 255, 0.1);
-    --calendar-shadow: 0 1px 2px rgba(0, 0, 0, 0.3),
-      0 2px 6px rgba(0, 0, 0, 0.2);
-    --calendar-bg: #18181b;
-    --text-primary: #fafafa;
-    --text-secondary: #a1a1aa;
-    --text-tertiary: #71717a;
-    --accent-color: #60a5fa;
-    --accent-hover: #3b82f6;
-    --today-bg: rgba(59, 130, 246, 0.1);
-    --today-border: #60a5fa;
-    --hover-bg: rgba(255, 255, 255, 0.05);
-    --event-hover: rgba(255, 255, 255, 0.08);
-  }
-}
-
 /* Title */
 .calendar-title {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .calendar-title h2 {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -66,7 +47,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   gap: 16px;
 }
 
@@ -108,7 +89,7 @@
 }
 
 .calendar-month-year {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -123,7 +104,7 @@
   font-weight: 500;
   color: var(--text-primary);
   background: transparent;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--calendar-line);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -131,21 +112,9 @@
   white-space: nowrap;
 }
 
-@media (prefers-color-scheme: dark) {
-  .calendar-today-button {
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-}
-
 .calendar-today-button:hover {
   background: var(--hover-bg);
-  border-color: rgba(0, 0, 0, 0.15);
-}
-
-@media (prefers-color-scheme: dark) {
-  .calendar-today-button:hover {
-    border-color: rgba(255, 255, 255, 0.2);
-  }
+  border-color: var(--calendar-line);
 }
 
 .calendar-today-button:active {
@@ -157,29 +126,20 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 1px;
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--calendar-line);
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-@media (prefers-color-scheme: dark) {
-  .calendar-grid {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.08);
-  }
+  border: 1px solid var(--calendar-line);
 }
 
 /* Day Headers */
 .calendar-day-header {
   background: var(--calendar-bg);
-  padding: 12px 8px;
+  padding: 10px 8px;
   text-align: center;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .day-name-full {
@@ -198,7 +158,7 @@
     display: none;
   }
   .calendar-day-header {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
@@ -227,7 +187,8 @@
 }
 
 .calendar-day.other-month {
-  opacity: 0.35;
+  color: var(--text-secondary);
+  background: var(--hover-bg);
 }
 
 .calendar-day.today {
@@ -236,7 +197,7 @@
 
 .calendar-day.today .calendar-day-number span {
   background: var(--accent-color);
-  color: white;
+  color: var(--accent-foreground);
   font-weight: 600;
   width: 26px;
   height: 26px;
@@ -244,6 +205,11 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
+}
+
+.calendar-day.other-month .calendar-day-number {
+  color: var(--text-secondary);
+  opacity: 0.7;
 }
 
 .calendar-day-number {
@@ -271,7 +237,7 @@
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
-  border-left: 3px solid;
+  border-left: 2px solid;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -280,7 +246,7 @@
 
 .calendar-event:hover {
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 4px var(--calendar-line);
 }
 
 .calendar-event:active {
@@ -334,12 +300,6 @@
   padding: 20px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .calendar-modal-overlay {
-    background: rgba(0, 0, 0, 0.6);
-  }
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -358,15 +318,7 @@
   max-width: 480px;
   width: 100%;
   animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-@media (prefers-color-scheme: dark) {
-  .calendar-modal {
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4),
-      0 10px 10px -5px rgba(0, 0, 0, 0.2);
-  }
+  border: 1px solid var(--calendar-line);
 }
 
 @keyframes slideUp {
@@ -385,13 +337,7 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 24px 24px 16px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-@media (prefers-color-scheme: dark) {
-  .calendar-modal-header {
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
+  border-bottom: 1px solid var(--calendar-line);
 }
 
 .calendar-modal-header h3 {
@@ -470,13 +416,7 @@
 
 .event-description {
   padding-top: 8px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-@media (prefers-color-scheme: dark) {
-  .event-description {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
+  border-top: 1px solid var(--calendar-line);
 }
 
 .event-description p {
@@ -491,14 +431,8 @@
   display: flex;
   gap: 8px;
   padding: 16px 24px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 1px solid var(--calendar-line);
   justify-content: flex-end;
-}
-
-@media (prefers-color-scheme: dark) {
-  .calendar-modal-actions {
-    border-top-color: rgba(255, 255, 255, 0.08);
-  }
 }
 
 .calendar-action-button {
@@ -522,36 +456,29 @@
 
 .calendar-action-button.edit {
   background: transparent;
-  color: var(--accent-color);
-  border: 1px solid var(--accent-color);
+  color: var(--text-primary);
+  border: 1px solid var(--calendar-line);
 }
 
 .calendar-action-button.edit:hover {
-  background: var(--accent-color);
-  color: white;
+  background: var(--hover-bg);
 }
 
 .calendar-action-button.delete {
   background: transparent;
-  color: #ef4444;
-  border: 1px solid #ef4444;
+  color: #dc2626;
+  border: 1px solid var(--calendar-line);
 }
 
 .calendar-action-button.delete:hover {
-  background: #ef4444;
+  background: #dc2626;
   color: white;
 }
 
 .calendar-action-button.cancel {
   background: transparent;
   color: var(--text-secondary);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-}
-
-@media (prefers-color-scheme: dark) {
-  .calendar-action-button.cancel {
-    border-color: rgba(255, 255, 255, 0.15);
-  }
+  border: 1px solid var(--calendar-line);
 }
 
 .calendar-action-button.cancel:hover {
@@ -561,7 +488,7 @@
 
 .calendar-action-button.save {
   background: var(--accent-color);
-  color: white;
+  color: var(--accent-foreground);
 }
 
 .calendar-action-button.save:hover {
@@ -599,26 +526,18 @@
   font-size: 14px;
   color: var(--text-primary);
   background: var(--calendar-bg);
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--calendar-line);
   border-radius: 8px;
   outline: none;
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   font-family: inherit;
 }
 
-@media (prefers-color-scheme: dark) {
-  .form-field input,
-  .form-field select,
-  .form-field textarea {
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-}
-
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
   border-color: var(--accent-color);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 1px var(--accent-color);
 }
 
 .form-field input[type="color"] {
@@ -663,17 +582,10 @@
 .calendar-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid rgba(0, 0, 0, 0.1);
+  border: 3px solid var(--calendar-line);
   border-top-color: var(--accent-color);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
-}
-
-@media (prefers-color-scheme: dark) {
-  .calendar-spinner {
-    border-color: rgba(255, 255, 255, 0.1);
-    border-top-color: var(--accent-color);
-  }
 }
 
 @keyframes spin {
@@ -693,7 +605,7 @@
 }
 
 .calendar-error svg {
-  color: #ef4444;
+  color: #dc2626;
 }
 
 .calendar-error p {
