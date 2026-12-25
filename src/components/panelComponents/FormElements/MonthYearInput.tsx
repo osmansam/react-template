@@ -1,3 +1,4 @@
+import { ThemePortalScope, useUITheme } from "../../../ui-theme";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoIosClose } from "react-icons/io";
@@ -21,6 +22,7 @@ const MonthYearInput = ({
   requiredField = false,
   isReadOnly = false,
 }: MonthYearInputProps) => {
+  const themed = useUITheme();
   const isTurkish = language === "tr";
   const { months, fullMonths } = useMemo(() => {
     const locale = isTurkish ? "tr-TR" : "en-US";
@@ -152,8 +154,7 @@ const MonthYearInput = ({
       ref={popoverRef}
       className={`
         fixed z-[99999]
-        origin-top rounded-xl border border-neutral-200
-        bg-white p-4 shadow-xl shadow-neutral-900/8
+        ${themed ? "ui-calendar-popover" : "origin-top rounded-xl border border-neutral-200 bg-white p-4 shadow-xl shadow-neutral-900/8"}
         transition-all duration-200 ease-out
         ${
           isOpen
@@ -164,7 +165,7 @@ const MonthYearInput = ({
       style={{
         left: popoverPosition.left,
         top: popoverPosition.top,
-        width: popoverPosition.width,
+        width: themed ? "min(var(--ui-table-popover-width), 100vw)" : popoverPosition.width,
       }}
     >
       {/* Year Navigator */}
@@ -173,25 +174,25 @@ const MonthYearInput = ({
           type="button"
           aria-label={isTurkish ? "Önceki yıl" : "Previous year"}
           onClick={() => setViewYear((y) => y - 1)}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+          className={themed ? "ui-icon-button" : "flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"}
         >
           <IoChevronBackOutline size={16} />
         </button>
-        <span className="text-sm font-semibold text-neutral-900 tabular-nums tracking-wide">
+        <span className={themed ? "ui-type-table-header" : "text-sm font-semibold text-neutral-900 tabular-nums tracking-wide"}>
           {viewYear}
         </span>
         <button
           type="button"
           aria-label={isTurkish ? "Sonraki yıl" : "Next year"}
           onClick={() => setViewYear((y) => y + 1)}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+          className={themed ? "ui-icon-button" : "flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"}
         >
           <IoChevronForwardOutline size={16} />
         </button>
       </div>
 
       {/* Month Grid */}
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className={themed ? "ui-month-grid" : "grid grid-cols-4 gap-1.5"}>
         {months.map((month, index) => {
           const active = isCurrentMonth(index);
           return (
@@ -199,7 +200,8 @@ const MonthYearInput = ({
               key={month}
               type="button"
               onClick={() => handleSelectMonth(index)}
-              className={`
+              aria-pressed={active}
+              className={themed ? "ui-month-button" : `
                 relative flex h-9 items-center justify-center
                 rounded-lg text-sm font-medium
                 transition-all duration-150 ease-out
@@ -221,11 +223,11 @@ const MonthYearInput = ({
   return (
     <div
       ref={containerRef}
-      className="relative flex w-full flex-col gap-2"
+      className={themed ? "relative w-full ui-form-field" : "relative flex w-full flex-col gap-2"}
     >
       {/* Label */}
       {label && (
-        <label className="text-sm font-medium text-neutral-700">
+        <label className={themed ? "ui-form-label" : "text-sm font-medium text-neutral-700"}>
           {label}
           {requiredField && <span className="ml-0.5 text-red-500">*</span>}
         </label>
@@ -241,7 +243,7 @@ const MonthYearInput = ({
             updatePopoverPosition();
             setIsOpen((prev) => !prev);
           }}
-          className={`
+          className={themed ? "ui-month-trigger" : `
             group flex w-full items-center justify-between gap-2
             rounded-lg border bg-white px-3.5 py-2.5
             text-sm shadow-sm
@@ -256,13 +258,13 @@ const MonthYearInput = ({
         >
           <span className="flex items-center gap-2">
             <LuCalendar
-              className={`text-base transition-colors ${
+              className={themed ? "ui-control-icon" : `text-base transition-colors ${
                 isOpen ? "text-neutral-900" : "text-neutral-400"
               }`}
             />
             <span
               className={
-                displayText
+                themed ? (displayText ? "" : "ui-muted") : displayText
                   ? "font-medium text-neutral-900"
                   : "text-neutral-400"
               }
@@ -299,7 +301,7 @@ const MonthYearInput = ({
           </span>
         </button>
 
-        {typeof document !== "undefined" && createPortal(popover, document.body)}
+        {isOpen && typeof document !== "undefined" && createPortal(<ThemePortalScope>{popover}</ThemePortalScope>, document.body)}
       </div>
     </div>
   );

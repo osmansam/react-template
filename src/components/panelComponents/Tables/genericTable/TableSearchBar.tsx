@@ -38,14 +38,14 @@ export const TableSearchBar = ({
   filters,
   t,
 }: TableSearchBarProps) => (
-  <div className="flex flex-row gap-4 justify-between items-center">
-    <div className="flex flex-row gap-3 items-center">
+  <div className="ui-table-searchbar">
+    <div className="ui-table-search-controls">
       {isSearch && (
-        <div className="relative">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none" />
+        <div className="ui-table-search">
+          <FiSearch className="ui-search-icon" aria-hidden="true" />
           <input
-            id="search"
-            type="text"
+            type="search"
+            aria-label={searchPlaceholder?.trim() || t("Search")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -54,13 +54,13 @@ export const TableSearchBar = ({
             placeholder={
               searchPlaceholder?.trim() ? searchPlaceholder : t("Search")
             }
-            className="h-9 w-56 border border-gray-300 rounded-lg pl-9 pr-8 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+            className="ui-search-input"
           />
           {searchQuery && (
             <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-lg font-light"
-              aria-label="Clear search"
+              onClick={() => { setSearchQuery(""); setCurrentPage(1); }}
+              className="ui-search-clear" type="button"
+              aria-label={t("Clear search")}
             >
               ×
             </button>
@@ -73,7 +73,7 @@ export const TableSearchBar = ({
           placeholder: searchPlaceholder,
         })}
       {showOrientationToggle && (
-        <div className="hidden sm:flex items-center mt-2">
+        <div className="hidden sm:flex items-center">
           <OrientationToggle
             orientation={tabOrientation}
             onChange={setTabOrientation}
@@ -82,7 +82,7 @@ export const TableSearchBar = ({
       )}
     </div>
     {!(hasSelectionActions && isSelectionActive) && (
-      <div className="hidden sm:flex flex-row flex-wrap gap-4 ml-auto relative z-10">
+      <div className="ui-table-upper-filters hidden sm:flex">
         <TableFilterList filters={filters} isUpper={true} />
       </div>
     )}

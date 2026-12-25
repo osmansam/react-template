@@ -420,6 +420,7 @@ export interface TableActionConfig {
 }
 
 export interface TableComponentConfig {
+  theme?: import("../ui-theme/types").UIThemeConfig;
   actionsColumnLabel?: string;
   searchPlaceholder?: string;
   dataMode?: "paginated" | "all" | "arrayField";
@@ -775,6 +776,7 @@ export interface PageSection {
 }
 
 export interface PageModel {
+  theme?: import("../ui-theme/types").UIThemeConfig;
   requests?: PageRequestDefinition[];
   id?: string;
   _id?: string;

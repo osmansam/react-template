@@ -202,8 +202,6 @@ const FilterPanel = ({
     const rangeSize = safeLimits.max - safeLimits.min || 1;
     const leftPercent = ((safeMinValue - safeLimits.min) / rangeSize) * 100;
     const rightPercent = ((safeMaxValue - safeLimits.min) / rangeSize) * 100;
-    const minLabelPercent = clamp(leftPercent, 8, 92);
-    const maxLabelPercent = clamp(rightPercent, 8, 92);
 
     const handleRangeChange =
       (bound: NumberRangeBound) =>
@@ -227,32 +225,27 @@ const FilterPanel = ({
       };
 
     return (
-      <div className="flex flex-col gap-2">
-        <div className="relative h-16 pt-6">
+      <div className="ui-range-group">
+        <div className="ui-range-header">
+          <span className="ui-range-value">
+            {safeMinValue} – {safeMaxValue}
+          </span>
           {isOnClearActive && (
-            <GenericButton
+            <button
+              type="button"
               onClick={() => clearNumberRangeFilter(fieldKey)}
-              variant="icon"
-              className="absolute right-0 top-0 z-20 h-6 w-6 text-lg text-neutral-400 hover:text-neutral-600"
+              className="ui-filter-icon-button"
+              aria-label={t("Clear range")}
+              title={t("Clear range")}
             >
-              <IoIosClose size={20} />
-            </GenericButton>
+              <IoIosClose className="ui-control-icon" aria-hidden="true" />
+            </button>
           )}
-          <span
-            className="pointer-events-none absolute top-0 z-2 -translate-x-1/2 rounded bg-neutral-900 px-2 py-0.5 text-xs text-white shadow-sm"
-            style={{ left: `${minLabelPercent}%` }}
-          >
-            {safeMinValue}
-          </span>
-          <span
-            className="pointer-events-none absolute bottom-0 z-2 -translate-x-1/2 rounded bg-neutral-900 px-2 py-0.5 text-xs text-white shadow-sm"
-            style={{ left: `${maxLabelPercent}%` }}
-          >
-            {safeMaxValue}
-          </span>
-          <div className="absolute left-0 right-0 top-1/2 h-1 -translate-y-1/2 rounded bg-gray-200" />
+        </div>
+        <div className="ui-range">
+          <div className="ui-range-track" />
           <div
-            className="absolute top-1/2 h-1 -translate-y-1/2 rounded bg-neutral-900"
+            className="ui-range-fill"
             style={{
               left: `${leftPercent}%`,
               right: `${100 - rightPercent}%`,
@@ -265,7 +258,8 @@ const FilterPanel = ({
             step={1}
             value={safeMinValue}
             onChange={handleRangeChange("min")}
-            className="pointer-events-none absolute left-0 top-1/2 h-8 w-full -translate-y-1/2 appearance-none bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-neutral-900 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-neutral-900"
+            aria-label={`${fieldKey} ${t("minimum")} `}
+            className="ui-range-input"
           />
           <input
             type="range"
@@ -274,10 +268,11 @@ const FilterPanel = ({
             step={1}
             value={safeMaxValue}
             onChange={handleRangeChange("max")}
-            className="pointer-events-none absolute left-0 top-1/2 h-8 w-full -translate-y-1/2 appearance-none bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-neutral-900 [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-neutral-900"
+            aria-label={`${fieldKey} ${t("maximum")} `}
+            className="ui-range-input"
           />
         </div>
-        <div className="flex justify-between text-xs text-gray-400">
+        <div className="ui-range-extents ui-muted">
           <span>{safeLimits.min}</span>
           <span>{safeLimits.max}</span>
         </div>
@@ -287,16 +282,19 @@ const FilterPanel = ({
 
   return (
     <div
-      className={`flex flex-col gap-3 __className_a182b8 bg-white min-w-full ${
-        isFilterPanelCoverTable ? "" : "sm:min-w-[20rem]"
-      } border h-fit pb-8 border-gray-200 rounded-md py-2 px-3 focus:outline-none `}
+      className={`ui-filter-panel ${isFilterPanelCoverTable ? "ui-filter-panel-cover" : ""}`}
     >
-      <div className="flex flex-row justify-between">
-        <H4 className="my-1">{t("Filters")}</H4>
+      <div className="ui-filter-header">
+        <H4>{t("Filters")}</H4>
         {isCloseButtonActive && (
-          <GenericButton onClick={closeFilters} variant="icon">
-            <IoIosClose className="w-8 h-8 mx-auto p-1 cursor-pointer  hover:bg-gray-50 hover:rounded-full" />
-          </GenericButton>
+          <button
+            type="button"
+            onClick={closeFilters}
+            className="ui-filter-icon-button"
+            aria-label={t("Close filters")}
+          >
+            <IoIosClose className="ui-control-icon" aria-hidden="true" />
+          </button>
         )}
       </div>
       {resolvedInputs.map((input) => {
@@ -393,10 +391,10 @@ const FilterPanel = ({
           };
         if (input.isDisabled) return null;
         return (
-          <div key={input.formKey} className="flex flex-col gap-2">
+          <div key={input.formKey} className="ui-form-field">
             {input.type === InputTypes.NUMBER && (
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-gray-700">
+              <div className="ui-form-field">
+                <label className="ui-form-label">
                   {input.label}
                 </label>
                 {renderNumberRangeSlider(
@@ -511,7 +509,7 @@ const FilterPanel = ({
               />
             )}
             {input.type === InputTypes.TEXTAREA && (
-              <div className="flex flex-col gap-2" key={input.formKey}>
+              <div className="ui-form-field" key={input.formKey}>
                 <H6>{input.label}</H6>
                 <textarea
                   id={"textarea-input"}
@@ -520,7 +518,7 @@ const FilterPanel = ({
                     handleChange(input.formKey)(e.target.value);
                   }}
                   placeholder={input.placeholder ?? ""}
-                  className="border text-sm border-gray-300 rounded-md p-2"
+                  className="ui-filter-textarea" aria-label={input.label ?? input.formKey}
                 />
               </div>
             )}
@@ -541,16 +539,15 @@ const FilterPanel = ({
           </div>
         );
       })}
-      <div className="flex flex-row w-fit gap-2 ml-auto">
+      <div className="ui-filter-actions">
         {buttons
           .filter((button) => !button.isDisabled)
           .map((button) => {
             return (
               <GenericButton
                 key={button.label}
-                variant="primary"
+                variant={button.label === "Apply" ? "primary" : "outline"}
                 size="sm"
-                className="mt-4"
                 onClick={button.onClick}
               >
                 {t(button.label)}

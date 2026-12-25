@@ -85,7 +85,9 @@ export const TableBodyRows = <T,>({
   collapsibleActions,
   t,
 }: TableBodyRowsProps<T>) => (
+
   <tbody>
+    {currentRows.length === 0 && <tr><td colSpan={Math.max(1, (usedColumns?.length ?? 0) + (hasSelectionActions && isSelectionActive ? 1 : 0) + (isCollapsible || !isCollapsibleCheckActive ? 1 : 0))}><div className="ui-table-empty" role="status"><strong>{t("No records found")}</strong><span>{t("Try adjusting your search or filters.")}</span></div></td></tr>}
     {currentRows.map((row, rowIndex) => {
       const rowId = `row-${rowIndex}`;
       const isRowExpanded = expandedRows[rowId];
@@ -99,6 +101,9 @@ export const TableBodyRows = <T,>({
         <Fragment key={rowId}>
           <tr
             draggable={isDraggable}
+            data-ui-selected={isRowSelected(row)}
+            data-ui-disabled={row?.isDisabled === true}
+            aria-disabled={row?.isDisabled === true || undefined}
             tabIndex={canActivate ? 0 : undefined}
             aria-selected={canActivate ? isActiveRecord : undefined}
             data-table-record-active={
@@ -137,36 +142,25 @@ export const TableBodyRows = <T,>({
             onDrop={(e) => handleDrop(e, row)}
             className={`${
               rowIndex !== currentRows.length - 1 && !isRowExpanded
-                ? "border-b "
+                ? "ui-table-row "
                 : ""
             }  ${rowClassNameFunction?.(row) ?? ""}`}
             style={rowStyleFunction?.(row)}
           >
             {hasSelectionActions && isSelectionActive && (
-              <td data-no-record-activate="" className="w-6 h-6 mx-auto p-1">
+              <td data-no-record-activate="" className="ui-table-check-cell">
                 <div className="flex items-center justify-center">
                   <EnterpriseCheckbox
+                    label={`${t("Select row")} ${rowIndex + 1}`}
                     checked={isRowSelected(row)}
                     onChange={() => toggleSelectedRow(row)}
                   />
                 </div>
               </td>
             )}
-            {(!isCollapsibleCheckActive ||
-              (isCollapsible &&
-                row?.collapsible?.collapsibleRows?.length > 0)) && (
-              <td data-no-record-activate="" className="text-center">
-                <ExpandCollapseIcon
-                  isExpanded={isRowExpanded}
-                  onClick={() => toggleRowExpansion(rowId)}
-                  className="mx-auto"
-                />
-              </td>
-            )}
-            {isCollapsibleCheckActive &&
-              row?.collapsible?.collapsibleRows?.length === 0 && (
-                <td className="w-6 h-6 mx-auto p-1 "></td>
-              )}
+            {(isCollapsible || !isCollapsibleCheckActive) && <td data-no-record-activate="" className="ui-table-check-cell">
+              {(!isCollapsibleCheckActive || row?.collapsible?.collapsibleRows?.length > 0) && <ExpandCollapseIcon isExpanded={isRowExpanded} onClick={() => toggleRowExpansion(rowId)} className="mx-auto" />}
+            </td>}
             {actions && isActionsAtFront && isActionsActive && (
               <td>
                 <TableActionButtons
@@ -194,7 +188,7 @@ export const TableBodyRows = <T,>({
                 return (
                   <td
                     key={keyIndex}
-                    className={`px-4 py-3 min-w-20 ${columnClassName}`}
+                    className={`ui-table-cell ${columnClassName}`}
                   >
                     <span className={computedClassName} style={computedStyle}>
                       {rowKey.node(row)}
@@ -211,7 +205,7 @@ export const TableBodyRows = <T,>({
                 return (
                   <td
                     key={keyIndex}
-                    className={`px-4 py-3 min-w-20 ${columnClassName}`}
+                    className={`ui-table-cell ${columnClassName}`}
                   >
                     <span className={computedClassName} style={computedStyle}>
                       -
@@ -226,7 +220,7 @@ export const TableBodyRows = <T,>({
                 return (
                   <td
                     key={keyIndex}
-                    className={`px-4 py-3 min-w-20 ${columnClassName}`}
+                    className={`ui-table-cell ${columnClassName}`}
                   >
                     <P1 className={computedClassName} style={computedStyle}>
                       {formattedValue} ₺
@@ -264,11 +258,11 @@ export const TableBodyRows = <T,>({
                 return (
                   <td
                     key={keyIndex}
-                    className={`px-4 py-3 min-w-32 md:min-w-0 ${columnClassName}`}
+                    className={`ui-table-cell ${columnClassName}`}
                     style={style}
                   >
                     <P1
-                      className={`w-fit px-2 py-1 rounded-md font-semibold ${computedClassName}`}
+                      className={`ui-table-chip ${computedClassName}`}
                       style={style}
                     >
                       {matchedOption?.label}
@@ -279,7 +273,7 @@ export const TableBodyRows = <T,>({
               return (
                 <td
                   key={keyIndex}
-                  className={`px-4 py-3 min-w-20 md:min-w-0 ${columnClassName}`}
+                  className={`ui-table-cell ${columnClassName}`}
                   style={style}
                 >
                   {rowKey.isImage ? (
@@ -291,14 +285,14 @@ export const TableBodyRows = <T,>({
                       return (
                         <button
                           type="button"
-                          className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                          className="ui-table-image-button"
                           aria-label={t("Open image preview")}
                           onClick={() => onOpenImageModal(imageSrc)}
                         >
                           <img
                             src={imageSrc}
                             alt=""
-                            className="h-16 w-16 rounded-lg object-cover shadow-sm transition-opacity hover:opacity-90"
+                            className="ui-table-image"
                             onError={(event) => {
                               if (
                                 imageHolder &&
@@ -325,7 +319,7 @@ export const TableBodyRows = <T,>({
                 </td>
               );
             })}
-            <td>
+            {actions && isActionsActive && !isActionsAtFront && <td>
               {actions &&
                 isActionsActive &&
                 !(row?.isSortable === false) &&
@@ -340,17 +334,17 @@ export const TableBodyRows = <T,>({
               {actions &&
                 isActionsActive &&
                 (row?.isActionsDisabled ?? false) && (
-                  <div className="flex flex-row my-auto h-full gap-3 items-center">
+                  <div className="ui-table-actions">
                     <P1>{t("Constant")}</P1>
                   </div>
                 )}
-            </td>
+            </td>}
           </tr>
           {isRowExpanded && (
             <TableCollapsibleRow
               row={row}
               isRowExpanded={isRowExpanded}
-              colSpan={(usedColumns?.length ?? 0) + (isActionsActive ? 1 : 0)}
+              colSpan={Math.max(1, (usedColumns?.length ?? 0) + (hasSelectionActions && isSelectionActive ? 1 : 0) + (isCollapsible || !isCollapsibleCheckActive ? 1 : 0))}
               addCollapsible={addCollapsible}
               collapsibleActions={collapsibleActions}
               isActionsActive={isActionsActive}

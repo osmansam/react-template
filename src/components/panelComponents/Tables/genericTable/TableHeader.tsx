@@ -1,7 +1,5 @@
-import { Tooltip } from "@material-tailwind/react";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa6";
 import { GoPlusCircle } from "react-icons/go";
-import { outsideSort } from "../../../../utils/outsideSort";
 import { ActionType, ColumnType, RowKeyType } from "../../shared/types";
 import EnterpriseCheckbox from "../EnterpriseCheckbox";
 import { OutsideSortProps, SortConfig } from "./types";
@@ -18,6 +16,7 @@ type TableHeaderProps<T> = {
   usedRowKeys: RowKeyType<T>[];
   actions?: ActionType<T>[];
   isActionsActive: boolean;
+  isActionsAtFront?: boolean;
   outsideSortProps?: OutsideSortProps;
   sortConfig: SortConfig | null;
   sortRows: (key: string, direction: "ascending" | "descending") => void;
@@ -25,120 +24,37 @@ type TableHeaderProps<T> = {
 };
 
 export const TableHeader = <T,>({
-  hasSelectionActions,
-  isSelectionActive,
-  allVisibleSelected,
-  selectedRows,
-  setSelectedRows,
-  currentRows,
-  isCollapsible,
-  usedColumns,
-  usedRowKeys,
-  actions,
-  isActionsActive,
-  outsideSortProps,
-  sortConfig,
-  sortRows,
-  t,
+  hasSelectionActions, isSelectionActive, allVisibleSelected, selectedRows, setSelectedRows,
+  currentRows, isCollapsible, usedColumns, usedRowKeys, actions, isActionsActive,
+  isActionsAtFront = false, outsideSortProps, sortConfig, sortRows, t,
 }: TableHeaderProps<T>) => (
-  <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
-    <tr>
-      {hasSelectionActions && isSelectionActive && (
-        <th className="sticky top-0 z-10 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 shadow-sm px-4 py-3">
-          {hasSelectionActions && isSelectionActive && (
-            <Tooltip content={t("Select All")} placement="top">
-              <div className="flex items-center justify-center">
-                <EnterpriseCheckbox
-                  checked={allVisibleSelected}
-                  indeterminate={selectedRows.length > 0 && !allVisibleSelected}
-                  onChange={() => {
-                    if (allVisibleSelected) {
-                      setSelectedRows([]);
-                    } else {
-                      setSelectedRows(currentRows);
-                    }
-                  }}
-                />
-              </div>
-            </Tooltip>
-          )}
-        </th>
-      )}
-      {isCollapsible && (
-        <th className="sticky top-0 z-10 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 w-12"></th>
-      )}
-      {usedColumns?.map((column, index) => {
-        if (column.node) return column.node();
-        return (
-          <th
-            key={index}
-            className={`sticky top-0 z-10 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 shadow-sm px-4 py-3.5 min-w-8 group ${
-              column?.generalColumnClassName || ""
-            }`}
-          >
-            <div
-              className={`text-xs uppercase tracking-wider font-semibold text-gray-700 w-max flex items-center gap-2 ${
-                column?.className || ""
-              } ${
-                index === usedColumns?.length - 1 && actions && isActionsActive
-                  ? "mx-auto justify-center"
-                  : ""
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                {column?.isAddable && (
-                  <GoPlusCircle
-                    onClick={() => column?.onClick?.()}
-                    className="text-gray-500 hover:text-blue-600 transition-all cursor-pointer text-lg hover:scale-110"
-                  />
-                )}
-                <span className="select-none">
-                  {column.label ?? column.key}
-                </span>
-              </span>
-              <div className="inline-flex items-center">
-                {outsideSortProps &&
-                  column?.correspondingKey &&
-                  outsideSort(
-                    column.correspondingKey,
-                    outsideSortProps.filterPanelFormElements,
-                    outsideSortProps.setFilterPanelFormElements,
-                  )}
-                {column.isSortable &&
-                  !outsideSortProps &&
-                  (sortConfig?.key === usedRowKeys[index]?.key &&
-                  sortConfig?.direction === "ascending" ? (
-                    <button
-                      onClick={() =>
-                        sortRows(
-                          usedRowKeys[index].key as Extract<keyof T, string>,
-                          "descending",
-                        )
-                      }
-                      className="p-1 rounded hover:bg-gray-200/50 transition-colors"
-                      aria-label="Sort descending"
-                    >
-                      <FaChevronUp className="text-blue-600 text-sm" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() =>
-                        sortRows(
-                          usedRowKeys[index].key as Extract<keyof T, string>,
-                          "ascending",
-                        )
-                      }
-                      className="p-1 rounded hover:bg-gray-200/50 transition-colors opacity-0 group-hover:opacity-100"
-                      aria-label="Sort ascending"
-                    >
-                      <FaChevronDown className="text-gray-500 hover:text-blue-600 text-sm" />
-                    </button>
-                  ))}
-              </div>
-            </div>
-          </th>
-        );
-      })}
-    </tr>
-  </thead>
+  <thead><tr>
+    {hasSelectionActions && isSelectionActive && <th scope="col" className="ui-table-check-cell">
+      <EnterpriseCheckbox label={t("Select all rows")} checked={allVisibleSelected}
+        indeterminate={selectedRows.length > 0 && !allVisibleSelected}
+        onChange={() => setSelectedRows(allVisibleSelected ? [] : currentRows)} />
+    </th>}
+    {isCollapsible && <th scope="col" aria-label={t("Expand row")} className="ui-table-check-cell" />}
+    {usedColumns?.map((column, index) => {
+      if (column.node) return column.node();
+      const rowKey = usedRowKeys[index - (isActionsAtFront && actions && isActionsActive ? 1 : 0)];
+      const external = outsideSortProps && column.correspondingKey ? outsideSortProps : undefined;
+      const active = external ? external.filterPanelFormElements.sort === column.correspondingKey : sortConfig?.key === rowKey?.key;
+      const direction = external ? (external.filterPanelFormElements.asc === 1 ? "ascending" : "descending") : sortConfig?.direction;
+      // Existing external sort starts descending; local sort starts ascending.
+      const next = active && direction === "ascending" ? "descending" : active ? "ascending" : external ? "descending" : "ascending";
+      const sortable = Boolean(external || (column.isSortable && !outsideSortProps && rowKey));
+      return <th key={index} scope="col" aria-sort={sortable ? active ? direction : "none" : undefined} className={`ui-table-header-cell ${column.generalColumnClassName || ""}`}>
+        <div className={`ui-table-header-label ${column.className || ""} ${actions && isActionsActive && index === (isActionsAtFront ? 0 : usedColumns.length - 1) ? "mx-auto justify-center" : ""}`}>
+          {column.isAddable && <button type="button" onClick={() => column.onClick?.()} aria-label={`${t("Add")} ${column.label ?? column.key}`} className="ui-sort-button"><GoPlusCircle aria-hidden="true" /></button>}
+          <span className="select-none">{column.label ?? column.key}</span>
+          {sortable && <button type="button" className="ui-sort-button" aria-pressed={active} aria-label={t(next === "ascending" ? "Sort ascending" : "Sort descending")}
+            onClick={() => {
+              if (external) external.setFilterPanelFormElements({ ...external.filterPanelFormElements, sort: column.correspondingKey!, asc: next === "ascending" ? 1 : 0 });
+              else if (rowKey) sortRows(String(rowKey.key), next);
+            }}>{active && direction === "ascending" ? <FaChevronUp aria-hidden="true" /> : <FaChevronDown aria-hidden="true" />}</button>}
+        </div>
+      </th>;
+    })}
+  </tr></thead>
 );

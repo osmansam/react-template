@@ -1,4 +1,7 @@
 @import "./fonts.css";
+@import "./ui-theme/theme.css";
+@import "./components/panelComponents/Tables/table.css";
+@import "./styles/runtime-shell.css";
 
 @tailwind base;
 @tailwind components;

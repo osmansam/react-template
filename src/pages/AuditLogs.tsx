@@ -21,14 +21,14 @@ const AUDIT_LOGS_ROWS_PER_PAGE_OPTIONS: number[] = [10, 20, 50, 100, 200, 500];
 
 // Action types for audit logs (matching backend)
 const auditActionTypes = [
-  { value: "create", label: "CREATE", bgColor: "bg-emerald-600" },
-  { value: "update", label: "UPDATE", bgColor: "bg-sky-600" },
-  { value: "delete", label: "DELETE", bgColor: "bg-rose-600" },
-  { value: "bulk_create", label: "BULK CREATE", bgColor: "bg-emerald-500" },
-  { value: "bulk_update", label: "BULK UPDATE", bgColor: "bg-sky-500" },
-  { value: "bulk_delete", label: "BULK DELETE", bgColor: "bg-rose-500" },
-  { value: "login", label: "LOGIN", bgColor: "bg-violet-600" },
-  { value: "logout", label: "LOGOUT", bgColor: "bg-amber-600" },
+  { value: "create", label: "Create", dotColor: "bg-success-500" },
+  { value: "update", label: "Update", dotColor: "bg-brand-500" },
+  { value: "delete", label: "Delete", dotColor: "bg-error-500" },
+  { value: "bulk_create", label: "Bulk create", dotColor: "bg-success-500" },
+  { value: "bulk_update", label: "Bulk update", dotColor: "bg-brand-500" },
+  { value: "bulk_delete", label: "Bulk delete", dotColor: "bg-error-500" },
+  { value: "login", label: "Login", dotColor: "bg-neutral-400" },
+  { value: "logout", label: "Logout", dotColor: "bg-neutral-400" },
 ];
 
 type CollapsibleRow = {
@@ -128,11 +128,11 @@ const AuditLogs = () => {
               key: "before",
               node: (row: { before?: unknown; after?: unknown }) => {
                 return row?.before ? (
-                  <pre className="text-xs bg-gray-50 p-2 rounded max-h-40 overflow-auto">
+                  <pre className="text-xs bg-neutral-50 p-2 rounded max-h-40 overflow-auto">
                     {JSON.stringify(row.before, null, 2)}
                   </pre>
                 ) : (
-                  <span className="text-gray-400">-</span>
+                  <span className="text-neutral-400">-</span>
                 );
               },
             },
@@ -140,11 +140,11 @@ const AuditLogs = () => {
               key: "after",
               node: (row: { before?: unknown; after?: unknown }) => {
                 return row?.after ? (
-                  <pre className="text-xs bg-gray-50 p-2 rounded max-h-40 overflow-auto">
+                  <pre className="text-xs bg-neutral-50 p-2 rounded max-h-40 overflow-auto">
                     {JSON.stringify(row.after, null, 2)}
                   </pre>
                 ) : (
-                  <span className="text-gray-400">-</span>
+                  <span className="text-neutral-400">-</span>
                 );
               },
             },
@@ -193,7 +193,7 @@ const AuditLogs = () => {
     () => [
       {
         key: "userLabel",
-        className: "font-medium text-gray-700",
+        className: "font-medium text-neutral-700",
       },
       {
         key: "action",
@@ -201,25 +201,20 @@ const AuditLogs = () => {
           const foundAction = auditActionTypes.find(
             (action) => action.value === row.action,
           );
-          if (!foundAction) {
-            return (
-              <span className="bg-gray-600 w-fit px-3 py-1.5 rounded-lg text-white text-sm font-semibold uppercase mr-auto">
-                {row.action}
-              </span>
-            );
-          }
           return (
-            <span
-              className={`${foundAction.bgColor} w-fit px-3 py-1.5 rounded-lg text-white text-sm font-semibold mr-auto`}
-            >
-              {foundAction.label}
+            <span className="mr-auto inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ui-table-chip-background,#f5f5f5)] px-2.5 py-0.5 text-xs font-medium text-[var(--ui-table-chip-text,#404040)]">
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${foundAction?.dotColor ?? "bg-neutral-400"}`}
+              />
+              {foundAction?.label ?? row.action}
             </span>
           );
         },
       },
       {
         key: "schemaName",
-        className: "text-gray-600",
+        className: "text-neutral-600",
       },
       {
         key: "formattedDate",
@@ -227,11 +222,11 @@ const AuditLogs = () => {
       },
       {
         key: "createHour",
-        className: "font-mono text-gray-600",
+        className: "font-mono text-neutral-600",
       },
       {
         key: "ip",
-        className: "font-mono text-sm text-gray-500",
+        className: "font-mono text-sm text-neutral-500",
       },
     ],
     [],
@@ -342,8 +337,8 @@ const AuditLogs = () => {
   if (!auditConfig) {
     return (
       <>
-        <Header />
-        <div className="w-[95%] mx-auto my-10 text-sm text-gray-500">
+        <Header pageTitle={t("Audit Logs")} />
+        <div className="p-6 text-sm text-neutral-500">
           {t("Loading...")}
         </div>
       </>
@@ -353,8 +348,8 @@ const AuditLogs = () => {
   if (!canViewAuditLogs) {
     return (
       <>
-        <Header />
-        <div className="w-[95%] mx-auto my-10 rounded-lg border border-red-100 bg-red-50 p-6 text-sm text-red-700">
+        <Header pageTitle={t("Audit Logs")} />
+        <div className="m-6 rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-700">
           {t("You are not authorized to view audit logs.")}
         </div>
       </>
@@ -363,8 +358,8 @@ const AuditLogs = () => {
 
   return (
     <>
-      <Header />
-      <div className="w-[95%] mx-auto my-10">
+      <Header pageTitle={t("Audit Logs")} />
+      <div className="p-4 sm:p-6">
         <GenericTable
           rowKeys={rowKeys}
           columns={columns}

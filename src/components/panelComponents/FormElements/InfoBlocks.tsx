@@ -194,36 +194,35 @@ const InfoBlocks: React.FC<InfoBlocksProps> = ({
                 toggleInfoBlockSelection(current, index, item),
               )
             }
-            className={`group relative min-h-[86px] overflow-hidden rounded-lg border bg-white px-4.5 py-3.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow,transform] duration-200 ${
+            className={`group relative min-h-[86px] overflow-hidden rounded-xl border bg-[var(--ui-page-surface,#fff)] px-4.5 py-4 text-left shadow-xs transition-[border-color,box-shadow,transform] duration-200 ${
               selected
                 ? "border-neutral-500 ring-2 ring-neutral-300"
-                : "border-neutral-200/80"
+                : "border-[var(--ui-page-border,#e5e5e5)]"
             } ${
               interactive
-                ? "cursor-pointer hover:-translate-y-px hover:border-neutral-300 hover:shadow-[0_12px_28px_rgba(16,24,40,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2"
+                ? "cursor-pointer hover:border-neutral-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2"
                 : "cursor-default"
             }`}
-            style={
-              color
-                ? {
-                    borderLeftColor: color,
-                    borderLeftWidth: 4,
-                  }
-                : undefined
-            }
-          >
+            >
+            {color && (
+              <span
+                aria-hidden="true"
+                className="absolute right-4 top-4 h-2 w-2 rounded-full"
+                style={{ backgroundColor: color }}
+              />
+            )}
             <div className="flex h-full min-w-0 flex-col justify-between gap-1.5">
               <div
-                className="truncate text-xs font-semibold uppercase tracking-wider text-neutral-500"
+                className={`truncate text-sm font-medium text-[var(--ui-page-muted,#737373)] ${color ? "pr-5" : ""}`}
                 style={titleColor ? { color: titleColor } : undefined}
               >
                 {resolveTemplate(item.title, itemContext)}
               </div>
-              <div className="truncate text-2xl font-bold leading-8 tracking-tight text-neutral-950 tabular-nums">
+              <div className="truncate text-2xl font-semibold leading-8 tracking-tight text-[var(--ui-page-title,#171717)]">
                 {resolveTemplate(item.value, itemContext)}
               </div>
               <div
-                className="truncate text-xs font-medium leading-4 text-neutral-400"
+                className="truncate text-xs leading-4 text-[var(--ui-page-muted,#737373)]"
                 style={footerColor ? { color: footerColor } : undefined}
               >
                 {resolveTemplate(item.footer, itemContext)}

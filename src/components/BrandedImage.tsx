@@ -20,7 +20,7 @@ export function BrandedImage({
   useEffect(() => setFailed(false), [src]);
 
   if (!src || failed) {
-    return <>{fallback || <Logo size={fallbackSize} />}</>;
+    return <>{fallback || <Logo size={fallbackSize} label={alt} />}</>;
   }
   return (
     <img

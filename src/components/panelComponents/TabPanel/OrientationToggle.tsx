@@ -29,13 +29,13 @@ export function OrientationToggle({
         onClick={() =>
           onChange(orientation === "horizontal" ? "vertical" : "horizontal")
         }
-        className={`p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors ${className}`}
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--ui-table-border,#e5e5e5)] text-[var(--ui-table-muted,#737373)] transition-colors hover:bg-[var(--ui-table-hover-background,#fafafa)] ${className}`}
         aria-label="Toggle tab orientation"
       >
         {orientation === "horizontal" ? (
-          <MdViewColumn className="text-xl text-gray-600" />
+          <MdViewColumn className="text-lg" />
         ) : (
-          <MdViewDay className="text-xl text-gray-600" />
+          <MdViewDay className="text-lg" />
         )}
       </button>
     </Tooltip>

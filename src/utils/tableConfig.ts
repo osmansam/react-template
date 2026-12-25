@@ -350,7 +350,7 @@ export const getProgressBarValue = (
     max,
     percent,
     color: matchedColorRule?.color || config.color || "#4d9f24",
-    trackColor: config.trackColor || "#e7e5df",
+    trackColor: config.trackColor || "var(--ui-table-chip-background, #f5f5f5)",
     height: config.height || 12,
     width: config.width || 260,
     showValue: config.showValue !== false,

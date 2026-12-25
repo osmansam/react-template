@@ -1,17 +1,4 @@
-import React from "react";
-
-interface P1Props {
-  children: React.ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
+import type { HTMLAttributes } from "react";
+export default function P1({ className = "", ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  return <p {...props} className={`ui-type-p1 ${className}`.trim()} />;
 }
-
-const P1: React.FC<P1Props> = ({ children, className = "", style }) => {
-  return (
-    <p className={`text-base ${className}`} style={style}>
-      {children}
-    </p>
-  );
-};
-
-export default P1;

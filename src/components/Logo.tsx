@@ -1,42 +1,27 @@
-import { HiOutlineLightningBolt } from "react-icons/hi";
-import { TbApi } from "react-icons/tb";
-
 interface LogoProps {
   size?: number;
   className?: string;
-  showText?: boolean;
-  text?: string;
+  /** Accessible name. Leave out when the product name is written next to the logo. */
+  label?: string;
 }
 
-export function Logo({
-  size = 32,
-  className = "",
-  showText = false,
-  text = "AutoAPI",
-}: LogoProps) {
+/** The AutoTable logo. Keep it in step with public/favicon.svg. */
+export function Logo({ size = 32, className = "", label }: LogoProps) {
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <div className="relative">
-        {/* Gradient background circle */}
-        <div
-          className="rounded-lg bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 flex items-center justify-center shadow-md"
-          style={{ width: size, height: size }}
-        >
-          {/* API Icon with automation bolt */}
-          <div className="relative text-white">
-            <TbApi size={size * 0.6} strokeWidth={2.5} />
-            <HiOutlineLightningBolt
-              size={size * 0.35}
-              className="absolute -bottom-0.5 -right-0.5 text-yellow-300 drop-shadow-sm"
-            />
-          </div>
-        </div>
-      </div>
-      {showText && (
-        <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-          {text}
-        </span>
-      )}
-    </div>
+    <svg
+      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+      className={`shrink-0 ${className}`}
+      role={label ? "img" : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
+    >
+      <rect width="32" height="32" rx="8" fill="#c9f27b" />
+      <g fill="none" stroke="#12200c" strokeWidth="2">
+        <rect x="8" y="8" width="16" height="16" rx="2" />
+        <path d="M8 13.3h16M8 18.6h16M13.3 8v16M18.6 8v16" />
+      </g>
+    </svg>
   );
 }

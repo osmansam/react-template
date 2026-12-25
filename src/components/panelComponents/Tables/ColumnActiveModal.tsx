@@ -1,5 +1,5 @@
 import { RxDragHandleDots2 } from "react-icons/rx";
-import { CheckSwitch } from "../../../common/CheckSwitch";
+import EnterpriseCheckbox from "./EnterpriseCheckbox";
 import { useTableContext as useGeneralContext } from "../../../context/TableState.context";
 
 type Props = {
@@ -12,23 +12,24 @@ const ColumnActiveModal = ({ title }: Props) => {
   //   const [componentKey, setComponentKey] = useState(0);
 
   return (
-    <div className="flex flex-col gap-2   __className_a182b">
+    <div className="ui-table-columns">
       {tableColumns[title]?.map((column, index) => {
         if (ActionKeys.includes(column.key)) return null;
         return (
           <div
             key={index}
-            className={`flex flex-row items-center justify-between gap-2 ${
+            className={`ui-table-column-row ${
               index === tableColumns[title]?.length - 1
                 ? "border-b-0"
-                : "border-b border-gray-100 pb-1"
+                : "ui-table-column"
             }`}
           >
-            <div className="flex flex-row gap-2 items-center">
-              <RxDragHandleDots2 className="text-gray-900 text-xl" />
-              <p className="font-[500] ">{column.key}</p>
+            <div className="ui-table-column-label">
+              <RxDragHandleDots2 className="ui-control-icon ui-muted" aria-hidden="true" />
+              <p className="ui-type-table-cell">{column.label || column.key}</p>
             </div>
-            <CheckSwitch
+            <EnterpriseCheckbox
+              label={column.label || column.key}
               checked={column?.isActive ?? false}
               onChange={() => {
                 setTableColumns((prev) => ({

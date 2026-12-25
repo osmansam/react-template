@@ -1,3 +1,4 @@
+import { Spinner } from "../common/PageState";
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo, type ReactNode } from "react";
 import type { ComponentBlock } from "../types/page";
@@ -7,7 +8,8 @@ import { useResolvedComponentParameters } from "./PageRuntimeProvider";
 import type { ParameterResolutionError } from "./types";
 
 export const LoadingPanel = ({ message }: { message: string }) => (
-  <div className="flex min-h-32 items-center justify-center rounded border border-gray-200 bg-gray-50 p-4 text-sm text-gray-500">
+  <div role="status" className="flex min-h-32 items-center justify-center gap-2.5 rounded-xl border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] p-4 text-sm text-[var(--ui-page-muted,#737373)]">
+    <Spinner className="h-4 w-4" />
     {message}
   </div>
 );
@@ -20,14 +22,15 @@ export const NoticePanel = ({
   tone?: "warning" | "error" | "empty";
 }) => {
   const styles = {
-    warning: "border-yellow-200 bg-yellow-50 text-yellow-800",
-    error: "border-red-200 bg-red-50 text-red-700",
-    empty: "border-gray-200 bg-gray-50 text-gray-500",
+    warning: "bg-warning-500",
+    error: "bg-error-500",
+    empty: "bg-neutral-300",
   };
 
   return (
-    <div className={`rounded border p-4 text-sm ${styles[tone]}`}>
-      {children}
+    <div className="flex items-start gap-3 rounded-xl border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] px-4 py-3.5 text-sm text-[var(--ui-page-text,#171717)]">
+      <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${styles[tone]}`} />
+      <div className="min-w-0">{children}</div>
     </div>
   );
 };

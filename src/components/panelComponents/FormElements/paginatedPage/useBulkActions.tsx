@@ -211,8 +211,7 @@ export function useBulkActions({
               name: t(bulkDeleteActionConfig.label || "Delete Selected"),
               isButton: true,
               buttonClassName:
-                bulkDeleteActionConfig.buttonClassName ||
-                "px-2 bg-red-500 hover:text-red-500 hover:border-red-500 sm:px-3 py-1 h-fit w-fit  text-white  hover:bg-white  transition-transform  border  rounded-md cursor-pointer",
+                bulkDeleteActionConfig.buttonClassName || "ui-button-danger",
               isModal: true,
               className: "cursor-pointer",
               isDisabled: !bulkSchemaActionsEnabled || !selectedRows?.length,
@@ -238,8 +237,7 @@ export function useBulkActions({
               name: t(bulkEditActionConfig.label || "Edit Selected"),
               isButton: true,
               buttonClassName:
-                bulkEditActionConfig.buttonClassName ||
-                "px-2  bg-blue-500 hover:text-blue-500 hover:border-blue-500 sm:px-3 py-1 h-fit w-fit text-white hover:bg-white transition-transform border rounded-md cursor-pointer",
+                bulkEditActionConfig.buttonClassName || "ui-button-primary",
               isModal: true,
               className: "cursor-pointer",
               modal: isBulkEditOpen ? (

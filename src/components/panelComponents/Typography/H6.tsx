@@ -1,14 +1,4 @@
-import React from "react";
-
-interface H6Props {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function H6({ className = "", ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h6 {...props} className={`ui-type-h6 ${className}`.trim()} />;
 }
-
-const H6: React.FC<H6Props> = ({ children, className = "" }) => {
-  return (
-    <h6 className={`text-sm font-medium leading-6 ${className}`}>{children}</h6>
-  );
-};
-
-export default H6;

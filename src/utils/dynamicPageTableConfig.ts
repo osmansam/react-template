@@ -4,6 +4,7 @@ const hasTableConfigFields = (props: Record<string, unknown> | undefined) =>
   Boolean(
     props &&
       [
+        props.theme,
         props.columns,
         props.rows,
         props.nestedRows,

@@ -1,3 +1,4 @@
+import { ThemePortalScope, useUITheme } from "../../../ui-theme";
 import { createPortal } from "react-dom";
 import { H6 } from "../Typography";
 import TabInputScreen from "./TabInputScreen";
@@ -45,6 +46,7 @@ const GenericAddEditPanel = <T,>({
   submitItem,
   nonImageInputsClassName,
 }: Props<T>) => {
+  const themed = useUITheme();
   const {
     isTabInputScreenOpen,
     tabInputScreenOptions,
@@ -123,15 +125,15 @@ const GenericAddEditPanel = <T,>({
       <div
         onClick={(e) => e.stopPropagation()}
         ref={modalRef}
-        className={`bg-white rounded-md shadow-lg ${
+        className={`${themed ? "ui-modal-surface" : "bg-white rounded-md shadow-lg"} ${
           anotherPanelTopClassName
             ? ""
             : "w-11/12 md:w-3/4 lg:w-1/2 xl:w-2/5 max-w-full"
         }   max-h-[90vh]   ${generalClassName} `}
       >
-        <div className="rounded-tl-md rounded-tr-md px-4  flex flex-col gap-4 py-6 justify-between  h-full">
+        <div className="rounded-tl-md rounded-tr-md p-6 flex flex-col gap-5 justify-between h-full">
           {upperMessage?.length && upperMessage?.length > 0 && (
-            <div className="flex flex-col px-4 py-2 border-b space-y-1">
+            <div className="flex flex-col pb-3 border-b border-[var(--ui-table-row-border)] space-y-1">
               {upperMessage.map((msg, index) => (
                 <H6 key={index}>{msg}</H6>
               ))}
@@ -209,7 +211,7 @@ const GenericAddEditPanel = <T,>({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="__className_a182b8 fixed inset-0 flex items-center justify-center bg-gray-600 bg-opacity-75 z-[99999]">
+    <ThemePortalScope><div className={themed ? "ui-modal-backdrop fixed inset-0 flex items-center justify-center z-[99999]" : "__className_a182b8 fixed inset-0 flex items-center justify-center bg-gray-600 bg-opacity-75 z-[99999]"}>
       {anotherPanel ? (
         <div
           className={`${anotherPanelTopClassName} rounded-md bg-white relative z-10`}
@@ -245,7 +247,7 @@ const GenericAddEditPanel = <T,>({
         confirmationDialogHeader={confirmationDialogHeader}
         confirmationDialogText={confirmationDialogText}
       />
-    </div>,
+    </div></ThemePortalScope>,
     document.body,
   );
 };

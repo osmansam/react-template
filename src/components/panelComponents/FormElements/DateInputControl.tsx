@@ -1,3 +1,4 @@
+import { ThemePortalScope, useUITheme } from "../../../ui-theme";
 import { TextField } from "@mui/material";
 import { tr } from "date-fns/locale";
 import dayjs from "dayjs";
@@ -56,6 +57,7 @@ export default function DateInput({
   isDebounce = false,
   isArrowsEnabled = false,
 }: DateInputProps) {
+  const themed = useUITheme();
   const [inputText, setInputText] = useState("");
   const [showCalendar, setShowCalendar] = useState(false);
   const [month, setMonth] = useState(new Date());
@@ -211,7 +213,7 @@ export default function DateInput({
       {label && (
         <H6 className="min-w-10">
           {label}
-          {requiredField && <span className="text-red-400">*</span>}
+          {requiredField && <span className={themed ? "ui-danger-text" : "text-red-400"}>*</span>}
         </H6>
       )}
 
@@ -246,6 +248,7 @@ export default function DateInput({
                 return (
                   <TextField
                     {...filteredProps}
+                    sx={themed ? { "& .MuiOutlinedInput-root": { background: "var(--ui-table-input-background)", color: "var(--ui-table-input-text)", borderRadius: "var(--ui-table-input-radius)", "& fieldset": { borderColor: "var(--ui-table-input-border)" }, "&.Mui-focused fieldset": { borderColor: "var(--ui-table-accent)" } }, "& input": { fontFamily: "var(--ui-type-table-cell-font-family)", fontSize: "var(--ui-type-table-cell-font-size)", padding: "var(--ui-table-control-padding)" } } : undefined}
                     fullWidth
                     placeholder={placeholder}
                     InputProps={{ readOnly: isReadOnly }}
@@ -262,9 +265,9 @@ export default function DateInput({
 
             {showCalendar &&
               createPortal(
-              <div
+              <ThemePortalScope><div
                 ref={popupRef}
-                className="fixed z-[100000] bg-white shadow-xl rounded-md border border-neutral-200 p-2"
+                className={themed ? "ui-calendar-popover fixed z-[100000]" : "fixed z-[100000] bg-white shadow-xl rounded-md border border-neutral-200 p-2"}
                 style={{ left: popupPosition.left, top: popupPosition.top }}
               >
                 <DayPicker
@@ -276,7 +279,7 @@ export default function DateInput({
                   captionLayout="dropdown"
                   locale={tr}
                 />
-              </div>,
+              </div></ThemePortalScope>,
               document.body,
             )}
           </div>

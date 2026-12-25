@@ -200,7 +200,7 @@ export const buildBaseRowKeys = ({
             f,
             row,
             linkConfig,
-            <span>{isNaN(n) ? String(v) : n.toLocaleString()}</span>,
+            <span className="whitespace-nowrap">{isNaN(n) ? String(v) : n.toLocaleString()}</span>,
           );
         };
         return rowKey;
@@ -215,7 +215,7 @@ export const buildBaseRowKeys = ({
             f,
             row,
             linkConfig,
-            <span>
+            <span className="whitespace-nowrap">
               {isNaN(n)
                 ? String(v)
                 : n.toLocaleString("tr-TR", {
@@ -238,7 +238,7 @@ export const buildBaseRowKeys = ({
             f,
             row,
             linkConfig,
-            <span>{isNaN(n) ? String(v) : `${n.toLocaleString()}%`}</span>,
+            <span className="whitespace-nowrap">{isNaN(n) ? String(v) : `${n.toLocaleString()}%`}</span>,
           );
         };
         return rowKey;
@@ -276,7 +276,7 @@ export const buildBaseRowKeys = ({
             f,
             row,
             linkConfig,
-            <span>{formatted || String(v)}</span>,
+            <span className="whitespace-nowrap">{formatted || String(v)}</span>,
           );
         };
         return rowKey;
@@ -330,7 +330,7 @@ export const buildBaseRowKeys = ({
             f,
             row,
             linkConfig,
-            <span className="inline-flex items-center rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+            <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--ui-table-chip-background,#f5f5f5)] px-2.5 py-0.5 text-xs font-medium text-[var(--ui-table-chip-text,#404040)]">
               {String(v)}
             </span>,
           );

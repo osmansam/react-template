@@ -19,6 +19,7 @@ import { buildTabInstanceKey } from "./tabInstanceKey";
 const VisualBlock = lazy(() => import("../../../visualBuilder/VisualBlock"));
 
 type TabConfig = {
+  theme?: import("../../../ui-theme/types").UIThemeConfig;
   schemaName: string;
   label?: string;
   icon?: IconType;
@@ -40,6 +41,7 @@ type TabConfig = {
 };
 
 type Props = {
+  theme?: import("../../../ui-theme/types").UIThemeConfig;
   tabs: TabConfig[];
   showLocationSelector?: boolean;
   allowOrientationToggle?: boolean;
@@ -57,19 +59,21 @@ const ConnectedTabTable = ({ tab, instanceKey, label, resolvedParams = tab.resol
   const binding = useConnectedDataBinding(tab.dataBinding || { kind: "schema", schemaName: tab.schemaName });
   const connected = usePageRequestConsumer()?.connections.has("data");
   const Page = tab.isPaginated === false && !connected ? GenericUnpaginatedPage : GenericPaginatedPage;
-  return <Page key={instanceKey} schemaName={binding?.schemaName || tab.schemaName} includeFields={tab.includeFields} excludeFields={tab.excludeFields} actionsEnabled={tab.actionsEnabled ?? true} constantFilter={tab.constantFilter} customTitle={tab.customTitle || label} tableConfig={tab.tableConfig} dataBinding={binding} componentId={tab.componentId} outputs={tab.outputs} resolvedParams={resolvedParams} sourceRevision={sourceRevision} />;
+  return <Page key={instanceKey} schemaName={binding?.schemaName || tab.schemaName} includeFields={tab.includeFields} excludeFields={tab.excludeFields} actionsEnabled={tab.actionsEnabled ?? true} constantFilter={tab.constantFilter} customTitle={tab.customTitle || label} tableConfig={tab.tableConfig || tab.theme ? { ...tab.tableConfig, theme: tab.tableConfig?.theme ?? tab.theme } : undefined} dataBinding={binding} componentId={tab.componentId} outputs={tab.outputs} resolvedParams={resolvedParams} sourceRevision={sourceRevision} />;
 };
 const PaginatedTabContent = ({ tab, instanceKey, label }: { tab: TabConfig; instanceKey: string; label: string }) => tab.component ? <ComponentRequestBoundary component={tab.component} sourceRevision={tab.sourceRevision ?? ""}>{({ values, sourceRevisionFor }) => <ConnectedTabTable tab={tab} instanceKey={instanceKey} label={label} resolvedParams={values} sourceRevision={sourceRevisionFor(tab.schemaName)} />}</ComponentRequestBoundary> : <ConnectedTabTable tab={tab} instanceKey={instanceKey} label={label} />;
 
 export default function GenericTabPage({
   tabs,
+  theme,
   allowOrientationToggle = true,
 }: Props) {
   const { setCurrentPage, setSearchQuery } = useGeneralContext();
   const [activeTab, setActiveTab] = useState(0);
   const builtTabs = useMemo(
     () =>
-      tabs.map((t, idx) => {
+      tabs.map((tab, idx) => {
+        const t = { ...tab, theme: tab.theme ?? theme };
         const label = t.label ?? humanize(t.schemaName);
         const instanceKey = buildTabInstanceKey({ ...t, label }, idx);
 
@@ -90,7 +94,7 @@ export default function GenericTabPage({
           content: t.component ? <PageRequestConsumerProvider component={t.component}>{t.component.type === "custom" && t.component.props?.visualBuilder !== undefined ? <Suspense fallback={<p role="status">Loading visual section…</p>}><VisualBlock component={t.component} /></Suspense> : <PaginatedTabContent key={instanceKey} tab={t} instanceKey={instanceKey} label={label} />}</PageRequestConsumerProvider> : <ConnectedTabTable tab={t} instanceKey={instanceKey} label={label} />,
         };
       }),
-    [tabs],
+    [tabs, theme],
   );
 
   return (

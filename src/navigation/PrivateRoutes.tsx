@@ -7,6 +7,8 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useTenantProject } from "../hooks/useTenantProject";
 import { axiosClient } from "../utils/api/axiosClient";
 import { PublicRoutes } from "./constants";
+import { FiAlertCircle } from "react-icons/fi";
+import { PageState } from "../common/PageState";
 
 export function PrivateRoutes() {
   const location = useLocation();
@@ -36,7 +38,24 @@ export function PrivateRoutes() {
   }
 
   if (session.isError && !expired) {
-    return <div role="alert" className="m-8 rounded border p-6"><p>Your session could not be checked. Please try again.</p><button type="button" className="mt-3 rounded border px-3 py-2" onClick={() => void session.refetch()}>Try again</button></div>;
+    return (
+      <PageState
+        fullScreen
+        role="alert"
+        icon={<FiAlertCircle size={18} />}
+        title="We couldn't check your session"
+        description="Your session could not be checked. Please try again."
+        action={
+          <button
+            type="button"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+            onClick={() => void session.refetch()}
+          >
+            Try again
+          </button>
+        }
+      />
+    );
   }
 
   // If no token, redirect to login

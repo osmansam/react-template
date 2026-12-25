@@ -1,3 +1,4 @@
+import { useUITheme } from "../../../ui-theme";
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 const SketchPicker = lazy(() => import("react-color").then(module => ({default: module.SketchPicker})));
 import "react-day-picker/dist/style.css";
@@ -64,8 +65,9 @@ const TextInput = ({
   autoComplete,
   id, name, helpText,
   error,
-  className = "px-3 py-2 border border-neutral-200 rounded-lg __className_a182b8 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 transition-all",
+  className,
 }: TextInputProps) => {
+  const themed = useUITheme();
   const [localValue, setLocalValue] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
   const [debounceTimer, setDebounceTimer] = useState<ReturnType<
@@ -189,7 +191,8 @@ const TextInput = ({
     }
   };
 
-  const inputClassName = `${className} ${
+  const hasClearableValue = localValue !== "" && localValue !== null && localValue !== undefined;
+  const inputClassName = themed ? `ui-form-input w-full ${onClear && isOnClearActive && hasClearableValue ? "pr-8" : ""} ${className || ""}` : `${className ?? "px-3 py-2 border border-neutral-200 rounded-lg __className_a182b8 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-900 transition-all"} ${
     inputWidth ? "border-neutral-200" : ""
   } w-full text-sm ${
     type === "number" ? "inputHideNumberArrows" : ""
@@ -217,7 +220,7 @@ const TextInput = ({
           {label}
           {requiredField && (
             <>
-              <span className="text-error-500">* </span>
+              <span className={themed ? "ui-danger-text" : "text-error-500"}>* </span>
             </>
           )}
         </H6>
@@ -250,7 +253,7 @@ const TextInput = ({
         {/* Label on the left */}
         <H6 className="my-auto text-sm font-medium text-neutral-700">
           {label}
-          {requiredField && <span className="text-error-500">*</span>}
+          {requiredField && <span className={themed ? "ui-danger-text" : "text-error-500"}>*</span>}
         </H6>
 
         {/* Icon on the right */}
@@ -283,14 +286,14 @@ const TextInput = ({
     >
       <label
         htmlFor={inputId}
-        className={`${
+        className={themed ? "ui-form-label" : `${
           isTopFlexRow ? "min-w-20 " : "min-w-10"
         } my-auto text-sm font-medium leading-6 text-neutral-700`}
       >
         {label}
         {requiredField && (
           <>
-            <span className="text-error-500">* </span>
+            <span className={themed ? "ui-danger-text" : "text-error-500"}>* </span>
           </>
         )}
       </label>
@@ -312,7 +315,7 @@ const TextInput = ({
               : type
           }
           style={{
-            fontSize: "16px",
+            fontSize: themed ? "var(--ui-type-table-cell-font-size)" : "16px",
           }}
           placeholder={placeholder}
           autoComplete={autoComplete}
@@ -339,7 +342,7 @@ const TextInput = ({
             aria-pressed={showPassword}
             aria-controls={inputId}
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 text-neutral-500 hover:text-neutral-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 rounded transition-colors"
+            className={themed ? "ui-password-toggle" : "absolute right-3 text-neutral-500 hover:text-neutral-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 rounded transition-colors"}
           >
             {showPassword ? (
               <AiOutlineEyeInvisible size={18} aria-hidden="true" />
@@ -350,7 +353,7 @@ const TextInput = ({
         )}
         {isNumberButtonsActive && (
           <button type="button" disabled={isInputLocked} aria-label={`Decrease ${label || "value"}`} onClick={handleDecrement}><FiMinusCircle
-            className={`w-7 h-7 flex-shrink-0 focus:outline-none transition-colors active:scale-95 ${
+            className={themed ? "ui-control-icon" : `w-7 h-7 flex-shrink-0 focus:outline-none transition-colors active:scale-95 ${
               isInputLocked
                 ? "text-neutral-300 cursor-not-allowed"
                 : "text-error-500 hover:text-error-600 cursor-pointer"
@@ -360,7 +363,7 @@ const TextInput = ({
         )}
         {isNumberButtonsActive && (
           <button type="button" disabled={isInputLocked} aria-label={`Increase ${label || "value"}`} onClick={handleIncrement}><GoPlusCircle
-            className={`w-7 h-7 flex-shrink-0 focus:outline-none transition-colors active:scale-95 ${
+            className={themed ? "ui-control-icon" : `w-7 h-7 flex-shrink-0 focus:outline-none transition-colors active:scale-95 ${
               isInputLocked
                 ? "text-neutral-300 cursor-not-allowed"
                 : "text-success-500 hover:text-success-600 cursor-pointer"
@@ -368,23 +371,37 @@ const TextInput = ({
             aria-hidden="true"
           /></button>
         )}
-        {onClear && isOnClearActive && (
-          <GenericButton
-            aria-label="Clear value"
-            onClick={() => {
-              setLocalValue("");
-              onClear();
-            }}
-            variant="icon"
-            className="w-8 h-8 my-auto text-xl text-neutral-400 hover:text-neutral-600"
-          >
-            <IoIosClose size={24} aria-hidden="true" />
-          </GenericButton>
+        {onClear && isOnClearActive && (!themed || hasClearableValue) && (
+          themed ? (
+            <button
+              type="button"
+              aria-label="Clear value"
+              onClick={() => {
+                setLocalValue("");
+                onClear();
+              }}
+              className="ui-input-clear"
+            >
+              <IoIosClose size={18} aria-hidden="true" />
+            </button>
+          ) : (
+            <GenericButton
+              aria-label="Clear value"
+              onClick={() => {
+                setLocalValue("");
+                onClear();
+              }}
+              variant="icon"
+              className="w-8 h-8 my-auto text-xl text-neutral-400 hover:text-neutral-600"
+            >
+              <IoIosClose size={24} aria-hidden="true" />
+            </GenericButton>
+          )
         )}
       </div>
-      {helpText && <p id={helpId} className="text-xs text-neutral-500">{helpText}</p>}
+      {helpText && <p id={helpId} className={themed ? "ui-form-help" : "text-xs text-neutral-500"}>{helpText}</p>}
       {error && (
-        <p id={errorId} role="alert" className="text-error-500 text-xs mt-1.5">
+        <p id={errorId} role="alert" className={themed ? "ui-form-error" : "text-error-500 text-xs mt-1.5"}>
           {error}
         </p>
       )}

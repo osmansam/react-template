@@ -1,3 +1,4 @@
+import { useUITheme } from "../../../ui-theme";
 import React from "react";
 
 interface ExpandCollapseIconProps {
@@ -11,16 +12,17 @@ const ExpandCollapseIcon: React.FC<ExpandCollapseIconProps> = ({
   onClick,
   className = "",
 }) => {
+  const themed = useUITheme();
   return (
     <button
       type="button"
       aria-label={isExpanded ? "Collapse row" : "Expand row"}
       aria-expanded={isExpanded}
-      className={`inline-flex items-center justify-center w-6 h-6 cursor-pointer rounded transition-all duration-200 hover:bg-blue-50 group ${className}`}
+      className={themed ? `ui-icon-button ${className}` : `inline-flex items-center justify-center w-6 h-6 cursor-pointer rounded transition-all duration-200 hover:bg-blue-50 group ${className}`}
       onClick={onClick}
     >
       <svg
-        className={`w-4 h-4 text-gray-600 group-hover:text-blue-600 transition-all duration-200 ${
+        className={themed ? `ui-control-icon ${isExpanded ? "rotate-180" : ""}` : `w-4 h-4 text-gray-600 group-hover:text-blue-600 transition-all duration-200 ${
           isExpanded ? "rotate-180" : "rotate-0"
         }`}
         viewBox="0 0 16 16"

@@ -1,3 +1,4 @@
+import { useUITheme } from "../../../ui-theme";
 import { ButtonHTMLAttributes, forwardRef, ReactNode } from "react";
 
 export type GenericButtonVariant =
@@ -73,6 +74,7 @@ const GenericButton = forwardRef<HTMLButtonElement, GenericButtonProps>(
     },
     ref
   ) => {
+    const themed = useUITheme();
     // Base styles - Modern, pixel-perfect
     const baseStyles =
       "inline-flex items-center justify-center font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none rounded-lg active:scale-[0.98]";
@@ -111,7 +113,7 @@ const GenericButton = forwardRef<HTMLButtonElement, GenericButtonProps>(
     const widthStyle = fullWidth ? "w-full" : "w-fit";
 
     // Combine all styles
-    const combinedClassName = `
+    const combinedClassName = themed ? `ui-button ${["primary", "black"].includes(variant) ? "ui-button-primary" : variant === "danger" ? "ui-button-danger" : variant === "success" ? "ui-button-success" : variant === "warning" ? "ui-button-warning" : ""} ${widthStyle} ${className}` : `
       ${baseStyles}
       ${variantStyles[variant]}
       ${sizeStyles[size]}

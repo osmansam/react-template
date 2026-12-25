@@ -1,3 +1,4 @@
+import { TableThemeScope } from "../../../ui-theme";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TableStateScope } from "../../../context/TableState.context";
@@ -475,8 +476,9 @@ function GenericUnpaginatedPageContent({
         />
       )}
       {isHeader && <Header />}
-      <div className="w-full mx-auto">
+      <TableThemeScope theme={tableConfig?.theme} className="w-full mx-auto">
         <GenericTable
+          theme={tableConfig?.theme}
           searchPlaceholder={tableConfig?.searchPlaceholder}
           rowKeys={rowKeys}
           actions={actions}
@@ -522,7 +524,7 @@ function GenericUnpaginatedPageContent({
           totalPages={1}
           showPaginationScopes={false}
         />
-      </div>
+      </TableThemeScope>
     </>
   );
 }

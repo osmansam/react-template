@@ -29,11 +29,11 @@ export const TableCollapsibleRow = <T,>({
   <tr>
     <td
       colSpan={colSpan}
-      className="px-4 py-2 border-b transition-max-height duration-300 ease-in-out overflow-hidden"
-      style={{ maxHeight: isRowExpanded ? "1000px" : "0" }}
+      className="ui-table-nested"
+      hidden={!isRowExpanded}
     >
       {row?.collapsible?.collapsibleHeader && (
-        <div className="w-[96%] mx-auto mb-2 bg-gray-100 rounded-md px-4 py-[0.3rem] flex flex-row justify-between items-center">
+        <div className="ui-table-nested-heading">
           <H5>{row?.collapsible?.collapsibleHeader}</H5>
           {addCollapsible && (
             <GenericButton
@@ -47,7 +47,7 @@ export const TableCollapsibleRow = <T,>({
           )}
         </div>
       )}
-      <table className="w-[96%] mx-auto">
+      <table className="ui-data-table">
         <thead className="w-full">
           <tr>
             {row?.collapsible?.collapsibleColumns.length > 0 &&
@@ -55,11 +55,12 @@ export const TableCollapsibleRow = <T,>({
                 (column: ColumnType, index: number) => (
                   <th
                     key={index}
-                    className={`text-left py-2 px-4 w-fit border-b  ${
+                    scope="col"
+                    className={`ui-table-header-cell  ${
                       column?.className || ""
                     } ${column?.generalColumnClassName || ""}`}
                   >
-                    <h2 className="font-semibold text-sm ">
+                    <h2 className="ui-type-table-header">
                       {column.label ?? column.key}
                     </h2>
                   </th>
@@ -102,7 +103,7 @@ export const TableCollapsibleRow = <T,>({
                         return (
                           <td
                             key={keyIndex}
-                            className={`px-4 py-3 min-w-20 border-b ${columnClassName}`}
+                            className={`ui-table-cell ${columnClassName}`}
                           >
                             <P1
                               className={computedClassName}
@@ -116,10 +117,10 @@ export const TableCollapsibleRow = <T,>({
                       return (
                         <td
                           key={keyIndex}
-                          className={`py-2 px-4 text-sm ${columnClassName} ${
+                          className={`ui-table-cell ${columnClassName} ${
                             rowIndex !==
                               row?.collapsible?.collapsibleRows.length - 1 &&
-                            "border-b"
+                            "ui-table-row"
                           }`}
                           style={computedStyle}
                         >
@@ -130,10 +131,10 @@ export const TableCollapsibleRow = <T,>({
                   )}
                   {collapsibleActions && isActionsActive && (
                     <td
-                      className={`py-2 px-4  ${
+                      className={`ui-table-cell ${
                         rowIndex !==
                           row?.collapsible?.collapsibleRows.length - 1 &&
-                        "border-b"
+                        "ui-table-row"
                       }`}
                     >
                       <TableActionButtons

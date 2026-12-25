@@ -5,10 +5,13 @@ import {
   useEffect,
   type ComponentType,
 } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useDynamicPages } from "../hooks/useDynamicPages";
 import { allRoutes, PublicRoutes } from "./constants";
 import { RouteLoadingFallback } from "./RouteLoadingFallback";
+import { FiAlertCircle, FiCompass } from "react-icons/fi";
+import { PageState, Spinner } from "../common/PageState";
+import { useTenantProject } from "../hooks/useTenantProject";
 import { getPreferredLandingPath } from "./landingRoute";
 import { PrivateRoutes } from "./PrivateRoutes";
 import {
@@ -22,6 +25,9 @@ import {
 
 const GoogleCallback = lazy(() => import("../pages/GoogleCallback"));
 const Login = lazy(() => import("../pages/Login"));
+
+const stateActionClass =
+  "inline-flex h-9 items-center justify-center rounded-lg border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-900 shadow-xs transition-colors hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900";
 
 interface RouteConfig {
   name: string;
@@ -37,6 +43,23 @@ interface RouteConfig {
     icon?: string;
   }[];
 }
+
+const NotFound = () => {
+  const { buildPath } = useTenantProject();
+  return (
+    <PageState
+      fullScreen
+      icon={<FiCompass size={18} />}
+      title="Page not found"
+      description="The page you're looking for doesn't exist or may have been moved."
+      action={
+        <Link to={buildPath("/")} className={stateActionClass}>
+          Go to home
+        </Link>
+      }
+    />
+  );
+};
 
 const RouterContainer = () => {
   const location = useLocation();
@@ -81,7 +104,8 @@ const RouterContainer = () => {
   // Show loading screen while fetching dynamic pages to prevent 404 flash
   if (loadDynamicPages && isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-gray-500">
+      <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white text-sm text-neutral-500">
+        <Spinner />
         Loading pages...
       </div>
     );
@@ -92,12 +116,18 @@ const RouterContainer = () => {
       return <Navigate to={loginRedirect} state={{ from: location }} replace />;
     }
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white p-8 text-center">
-        <div>
-          <h1 className="mb-2 text-2xl font-bold">Pages failed to load</h1>
-          <p className="text-gray-600">Refresh the page or try again later.</p>
-        </div>
-      </div>
+      <PageState
+        fullScreen
+        role="alert"
+        icon={<FiAlertCircle size={18} />}
+        title="Pages failed to load"
+        description="Refresh the page or try again later."
+        action={
+          <button type="button" className={stateActionClass} onClick={() => window.location.reload()}>
+            Refresh page
+          </button>
+        }
+      />
     );
   }
 
@@ -127,16 +157,7 @@ const RouterContainer = () => {
             {/* Catch-all for 404 within tenant/project context */}
             <Route
               path="*"
-              element={
-                <div className="p-8 text-center">
-                  <h1 className="text-2xl font-bold mb-2">
-                    404 - Page Not Found
-                  </h1>
-                  <p className="text-gray-600">
-                    The page you're looking for doesn't exist.
-                  </p>
-                </div>
-              }
+              element={<NotFound />}
             />
           </Route>
         </Route>

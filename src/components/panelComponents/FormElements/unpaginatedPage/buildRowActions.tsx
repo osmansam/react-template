@@ -127,7 +127,7 @@ export const buildRowActions = ({
       ) : null,
       className:
         deleteActionConfig?.className ||
-        "text-red-500 cursor-pointer text-2xl ",
+        "cursor-pointer hover:text-[var(--ui-table-danger)]",
       isModal: true,
       isModalOpen: isDeleteOpen,
       setIsModal: setIsDeleteOpen,
@@ -170,7 +170,7 @@ export const buildRowActions = ({
           : false,
       icon: <EditIcon />,
       className:
-        editActionConfig?.className || "text-blue-500 cursor-pointer text-xl",
+        editActionConfig?.className || "cursor-pointer hover:text-[var(--ui-table-text)]",
       isModal: true,
       setRow: setRowToAction as (value: GenericItem) => void,
       modal: rowToAction ? (

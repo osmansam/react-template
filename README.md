@@ -155,3 +155,7 @@ yarn check:bundle   # check emitted transitive raw/gzip totals
 The browser runner is pinned and starts its own preview server on port 3018. CI installs its matching browser. Normal builds exclude the test fixture entry. Generated compiler scratch, browser results and `.e2e-dist` are ignored.
 
 See [runtime ownership and verification](docs/runtime-hardening.md) for scope conventions, component/effect extension guidance, recovery behavior, measured bundle changes and verification limits.
+
+### Scoped admin themes
+
+GenericTable now supports independent page, table, and typography themes with five presets (`modern`, `minimal`, `executive`, `compact`, `night`). Set `PageModel.theme` and `TableComponentConfig.theme`, or pass an optional `theme` directly to GenericTable. Themes use validated local CSS variables and leave the app shell and visual-builder theme independent. See [admin theme configuration and examples](docs/admin-themes.md). Run `yarn start` and open `/__dev/ui-themes` for the development-only gallery.

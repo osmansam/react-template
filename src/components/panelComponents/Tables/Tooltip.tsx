@@ -1,3 +1,4 @@
+import { useUITheme } from "../../../ui-theme";
 import React, { useState } from "react";
 
 type Props = {
@@ -6,11 +7,16 @@ type Props = {
 };
 
 export default function CustomTooltip({ children, content }: Props) {
+  const themed = useUITheme();
   const [isVisible, setIsVisible] = useState(false);
 
   return (
     <div
-      className="z-[]"
+      className={themed ? "ui-table-tooltip" : undefined}
+      tabIndex={0}
+      onFocus={() => setIsVisible(true)}
+      onBlur={() => setIsVisible(false)}
+      onKeyDown={event => { if (event.key === "Escape") setIsVisible(false); }}
       onMouseEnter={() => setIsVisible(true)}
       onMouseLeave={() => setIsVisible(false)}
       style={{ position: "relative", display: "inline-block" }}
@@ -18,7 +24,9 @@ export default function CustomTooltip({ children, content }: Props) {
       {children}
       {isVisible && (
         <div
-          style={{
+          role="tooltip"
+          className={themed ? "ui-table-tooltip-content" : undefined}
+          style={themed ? undefined : {
             position: "absolute",
             transform: "translateX(-20%)",
             top: "100%",

@@ -1,3 +1,5 @@
+import { useUITheme } from "../../../ui-theme";
+import { uiSelectStyles } from "../../../ui-theme/selectStyles";
 import React, {
   useCallback,
   useEffect,
@@ -32,7 +34,7 @@ const CustomOption = (
   <components.Option {...props}>
     <SelectOptionContent option={props.data} />
     {props.isSelected && (
-      <MdOutlineDone className="text-blue-700 font-bold text-xl " />
+      <MdOutlineDone className="ui-select-check" />
     )}
   </components.Option>
 );
@@ -122,6 +124,7 @@ const SelectInput = ({
   selectionMessage,
   retrySelection,
 }: SelectInputProps) => {
+  const themed = useUITheme();
   const [searchInput, setSearchInput] = useState("");
   const [isSearchable, setIsSearchable] = useState(false);
   const [isDownIconClicked, setIsDownIconClicked] = useState(false);
@@ -245,7 +248,7 @@ const SelectInput = ({
     return (
       <components.DropdownIndicator {...props}>
         <MdArrowDropDown
-          className="text-neutral-500 text-xl transition-colors hover:text-neutral-700"
+          className={themed ? "ui-control-icon ui-muted" : "text-neutral-500 text-xl transition-colors hover:text-neutral-700"}
           onMouseDown={(e) => {
             e.preventDefault();
             setIsSearchable(false);
@@ -279,11 +282,11 @@ const SelectInput = ({
         isTopFlexRow
           ? "flex-row items-center sm:flex-col sm:items-baseline "
           : "flex-col"
-      } gap-2 __className_a182b8 `}
+      } ${themed ? "ui-form-field" : "gap-2 __className_a182b8"} `}
     >
-      <H6 className="flex items-center gap-2 text-sm font-medium text-neutral-700">
+      <H6 className={themed ? "ui-form-label" : "flex items-center gap-2 text-sm font-medium text-neutral-700"}>
         <span>{label}</span>
-        {requiredField && <span className="text-error-500">*</span>}
+        {requiredField && <span className={themed ? "ui-danger-text" : "text-error-500"}>*</span>}
 
         {Array.isArray(suggestedOption) &&
           suggestedOption
@@ -333,7 +336,7 @@ const SelectInput = ({
             ))}
       </H6>
 
-      <div className="flex flex-row gap-2 w-full ">
+      <div className="relative flex flex-row gap-2 w-full">
         <div className="w-full ">
           {isMultiple ? (
             <Select
@@ -346,7 +349,7 @@ const SelectInput = ({
               value={value}
               components={{ Option: CustomOption, DropdownIndicator }}
               placeholder={placeholder}
-              styles={customStyles}
+              styles={themed ? uiSelectStyles : customStyles}
               closeMenuOnSelect={false}
               filterOption={customFilterOption}
               isSearchable={!isSearchable && !isDownIconClicked}
@@ -372,7 +375,7 @@ const SelectInput = ({
               value={value}
               components={{ Option: CustomOption, DropdownIndicator }}
               placeholder={placeholder}
-              styles={customStyles}
+              styles={themed ? uiSelectStyles : customStyles}
               filterOption={customFilterOption}
               hideSelectedOptions={true}
               isSearchable={!isSearchable && !isDownIconClicked}
@@ -392,20 +395,31 @@ const SelectInput = ({
           )}
         </div>
         {!isSelectDisabled && !isMultiple && isOnClearActive && value && onClear && (
-          <GenericButton
-            onClick={onClear}
-            variant="icon"
-            className="w-9 h-9 my-auto text-neutral-400 hover:text-neutral-600"
-          >
-            <IoIosClose size={24} />
-          </GenericButton>
+          themed ? (
+            <button
+              type="button"
+              aria-label={`Clear ${typeof label === "string" && label ? label : "selection"}`}
+              onClick={onClear}
+              className="ui-input-clear ui-select-clear"
+            >
+              <IoIosClose size={18} aria-hidden="true" />
+            </button>
+          ) : (
+            <GenericButton
+              onClick={onClear}
+              variant="icon"
+              className="w-9 h-9 my-auto text-neutral-400 hover:text-neutral-600"
+            >
+              <IoIosClose size={24} />
+            </GenericButton>
+          )
         )}
       </div>
       {selectionMessage &&
         (selectionStatus === "error" ? (
           <div
             role="alert"
-            className="flex items-center gap-2 text-xs text-red-600"
+            className={themed ? "ui-form-error" : "flex items-center gap-2 text-xs text-red-600"}
           >
             <span>{selectionMessage}</span>
             {retrySelection && (
@@ -419,7 +433,7 @@ const SelectInput = ({
             )}
           </div>
         ) : (
-          <p role="status" className="text-xs text-neutral-500">
+          <p role="status" className={themed ? "ui-form-help" : "text-xs text-neutral-500"}>
             {selectionMessage}
           </p>
         ))}

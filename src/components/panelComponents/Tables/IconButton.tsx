@@ -1,3 +1,4 @@
+import { useUITheme } from "../../../ui-theme";
 import React from "react";
 
 interface IconButtonProps {
@@ -15,18 +16,21 @@ const IconButton: React.FC<IconButtonProps> = ({
   active = false,
   label = "Table action",
 }) => {
+  const themed = useUITheme();
   return (
     <button
       type="button"
       aria-label={label}
+      title={label}
       onClick={onClick}
-      className={`inline-flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-200 border ${
+      aria-pressed={active}
+      className={themed ? `ui-icon-button ${className}` : `inline-flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-200 border ${
         active
           ? "bg-blue-50 border-blue-200 text-blue-600"
           : "bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400"
       } ${className}`}
     >
-      <span className="text-lg" aria-hidden="true">{icon}</span>
+      <span className={themed ? "ui-control-icon" : "text-lg"} aria-hidden="true">{icon}</span>
     </button>
   );
 };

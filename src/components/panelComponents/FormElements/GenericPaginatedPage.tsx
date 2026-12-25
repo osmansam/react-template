@@ -1,3 +1,4 @@
+import { TableThemeScope } from "../../../ui-theme";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Header } from "../../../components/header/Header";
@@ -443,11 +444,12 @@ function GenericPaginatedPageContent({
         />
       )}
       {isHeader && <Header />}
-      <div className="w-full mx-auto">
+      <TableThemeScope theme={tableConfig?.theme} className="w-full mx-auto">
         {pageRequestDefaults && (
           <TableResetDefaultsButton onClick={resetToSharedDefaults} />
         )}
         <GenericTable
+          theme={tableConfig?.theme}
           {...(pageRequestDefaults
             ? {
                 rowsPerPageValue: rowsPerPage,
@@ -516,7 +518,7 @@ function GenericPaginatedPageContent({
           currentPage={currentPage}
           totalPages={pagination?.totalPages || 1}
         />
-      </div>
+      </TableThemeScope>
     </>
   );
 }

@@ -39,7 +39,7 @@ function Trail({ entries }: { entries: PresentedPageNavigatorItem[] }) {
 
 export function PageNavigator({ items }: { items: ResolvedPageNavigatorItem[] }) {
   if (items.length === 0) return null;
-  return <nav aria-label="Breadcrumb" className="mb-4 min-w-0 rounded-xl border border-neutral-200/80 bg-white/90 px-4 py-2.5 shadow-sm backdrop-blur">
+  return <nav aria-label="Breadcrumb" className="-ml-1.5 mb-3 min-w-0">
     <div className="hidden md:block"><Trail entries={collapsePageNavigatorItems(items, false)} /></div>
     <div className="md:hidden"><Trail entries={collapsePageNavigatorItems(items, true)} /></div>
   </nav>;
