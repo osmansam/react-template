@@ -1,4 +1,5 @@
-import { Frontend } from "./api/container";
+import type { Frontend } from "./api/container";
+import { normalizeLinkUrl } from "../visual-engine/model/urls";
 
 /**
  * Builds a URL from a link template by replacing placeholders with actual values
@@ -50,7 +51,8 @@ export function buildLinkUrl(
       return null;
     }
 
-    return url;
+    const result = normalizeLinkUrl(url);
+    return result.success ? result.value : null;
   } catch (error) {
     console.error("Error building link URL:", error);
     return null;
