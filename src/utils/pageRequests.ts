@@ -41,7 +41,7 @@ export function listComponentRequestSlots(component: ComponentBlock): PageReques
   const slots: PageRequestSlot[] = [];
   const add = (key: string, label: string, records = true, required = false) => { if (!slots.some(slot => slot.key === key)) slots.push({ key, label, records, required }); };
   if (component.type === "relationMatrix") { add("rows", "Rows"); add("columns", "Columns"); }
-  else if (component.type === "table" || component.type.includes("Chart") || component.type === "infoBlocks" || component.type === "distributionBlocks" || (component.type as string) === "calendar") add("data", "Data", component.type === "table");
+  else if (component.type === "table" || component.type.includes("Chart") || component.type === "infoBlocks" || component.type === "distributionBlocks" || (component.type as string) === "calendar" || (component.type as string) === "dashboard") add("data", "Data", component.type === "table");
   if (component.type === "tabPanel" && component.groupBy) add("groupOptions", "Tab groups");
   const c = component as unknown as Record<string, unknown>;
   const fields = (value: unknown, prefix: string) => {
