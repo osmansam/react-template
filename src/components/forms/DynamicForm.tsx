@@ -403,7 +403,7 @@ const DynamicForm = ({ form, title, componentId }: Props) => {
     return (
       <section
         key={area}
-        className={`${getAreaClassName(area)} overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm ${areaConfig?.className || ""}`}
+        className={`${getAreaClassName(area)} overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xs ${areaConfig?.className || ""}`}
       >
         {areaConfig?.title && (
           <header className="border-b border-neutral-100 px-5 py-4 sm:px-6">
@@ -504,7 +504,7 @@ const DynamicForm = ({ form, title, componentId }: Props) => {
                 <GenericButton
                   key={`${action.kind}-${action.targetObjectList}-${index}`}
                   variant="outline"
-                  size="lg"
+                  size="md"
                   onClick={() => handleAddObject(action)}
                 >
                   {editing?.listKey === action.targetObjectList
@@ -515,7 +515,7 @@ const DynamicForm = ({ form, title, componentId }: Props) => {
                 <GenericButton
                   key={`${action.kind}-${index}`}
                   variant="primary"
-                  size="lg"
+                  size="md"
                   isLoading={isSubmitPending}
                   onClick={handleSubmit}
                 >
@@ -544,8 +544,8 @@ const DynamicForm = ({ form, title, componentId }: Props) => {
 
   const columns = form.layout?.columns || 2;
   return (
-    <div className="w-full    ">
-      <h2 className="mb-6 text-2xl font-semibold text-neutral-950">
+    <div className="w-full">
+      <h2 className="mb-5 text-xl font-semibold text-neutral-950">
         {form.title || title || t("Form")}
       </h2>
       <div

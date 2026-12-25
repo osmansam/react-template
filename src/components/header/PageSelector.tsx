@@ -87,21 +87,21 @@ export function PageSelector({
     <Menu>
       <MenuHandler>
         <button
-          className="p-2 text-neutral-700 hover:bg-neutral-100 rounded-lg transition-all duration-200 active:scale-95"
+          className="p-2 text-[var(--ui-page-text,#404040)] hover:bg-[var(--ui-table-hover-background,#f5f5f5)] rounded-lg transition-all duration-200 active:scale-95"
           aria-label="Menu"
         >
-          <Bars3Icon className="h-6 w-6" strokeWidth={2} />
+          <Bars3Icon className="h-5 w-5" strokeWidth={2} />
         </button>
       </MenuHandler>
       <MenuList
-        className="overflow-y-auto max-h-[85vh] p-2 min-w-[240px] shadow-xl border border-neutral-200/50 rounded-2xl backdrop-blur-xl bg-white/95"
+        className="overflow-y-auto max-h-[85vh] p-2 min-w-[240px] shadow-xl border border-neutral-200/50 rounded-xl bg-white"
         placeholder=""
         onPointerEnterCapture={() => {}}
         onPointerLeaveCapture={() => {}}
         onResize={() => {}}
         onResizeCapture={() => {}}
       >
-        {routes.map((route, index) => {
+        {routes.map((route) => {
           const filteredRouteChildren = route?.children?.filter(
             (child) => child.isOnSidebar !== false,
           );
@@ -109,9 +109,8 @@ export function PageSelector({
           if (filteredRouteChildren && filteredRouteChildren?.length > 1) {
             return (
               <div key={route.name}>
-                {index > 0 && <div className="h-px bg-neutral-200/50 my-2" />}
                 <MenuItem
-                  className="group flex items-center justify-between cursor-pointer rounded-lg px-3 py-2.5 transition-all duration-200 hover:bg-neutral-100 active:scale-[0.98]"
+                  className="group flex w-full items-center justify-between cursor-pointer rounded-lg px-3 py-2.5 transition-all duration-200 hover:bg-neutral-100 active:scale-[0.98]"
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleGroup(route.name);
@@ -138,9 +137,9 @@ export function PageSelector({
                     .map((child) => (
                       <MenuItem
                         key={child.name}
-                        className={`ml-3 pl-3 pr-3 py-2 rounded-lg transition-all duration-200 text-sm ${
+                        className={`ml-3 w-auto pl-3 pr-3 py-2 text-left rounded-lg transition-all duration-200 text-sm ${
                           child.path === currentRoute
-                            ? "bg-blue-50 text-blue-600 font-medium"
+                            ? "bg-neutral-100 text-neutral-900 font-medium"
                             : "text-neutral-700 hover:bg-neutral-100"
                         } active:scale-[0.98]`}
                         onClick={() => handleNavigation(child.path, child.link)}
@@ -162,11 +161,10 @@ export function PageSelector({
             if (filteredRouteChildren[0].isOnSidebar === false) return null;
             return (
               <div key={filteredRouteChildren[0].name}>
-                {index > 0 && <div className="h-px bg-neutral-200/50 my-2" />}
                 <MenuItem
-                  className={`px-3 py-2.5 rounded-lg transition-all duration-200 text-sm active:scale-[0.98] ${
+                  className={`w-full px-3 py-2.5 text-left rounded-lg transition-colors text-sm active:scale-[0.98] ${
                     filteredRouteChildren[0].path === currentRoute
-                      ? "bg-blue-50 text-blue-600 font-medium"
+                      ? "bg-neutral-100 text-neutral-900 font-medium"
                       : "text-neutral-700 hover:bg-neutral-100"
                   }`}
                   onClick={() =>
@@ -189,13 +187,12 @@ export function PageSelector({
             if (route.isOnSidebar === false) return null;
             return (
               <div key={route.name}>
-                {index > 0 && <div className="h-px bg-neutral-200/50 my-2" />}
                 <MenuItem
-                  className={`px-3 py-2.5 rounded-lg transition-all duration-200 text-sm active:scale-[0.98] ${
+                  className={`w-full px-3 py-2.5 text-left rounded-lg transition-colors text-sm active:scale-[0.98] ${
                     route.path === currentRoute
-                      ? "bg-blue-50 text-blue-600 font-medium"
+                      ? "bg-neutral-100 text-neutral-900 font-medium"
                       : "text-neutral-700 hover:bg-neutral-100"
-                  } ${route.link && "text-blue-600 hover:text-blue-700"}`}
+                  } ${route.link ? "text-neutral-900" : ""}`}
                   onClick={() => {
                     if (currentRoute === route.path) return;
                     handleNavigation(route.path, route.link);

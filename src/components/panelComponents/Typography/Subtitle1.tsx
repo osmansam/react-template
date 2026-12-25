@@ -1,14 +1,4 @@
-import React from "react";
-
-interface Subtitle1Props {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function Subtitle1({ className = "", ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  return <p {...props} className={`ui-type-subtitle1 ${className}`.trim()} />;
 }
-
-const Subtitle1: React.FC<Subtitle1Props> = ({ children, className = "" }) => {
-  return (
-    <p className={`text-base font-normal leading-7 ${className}`}>{children}</p>
-  );
-};
-
-export default Subtitle1;

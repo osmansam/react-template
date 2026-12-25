@@ -1,5 +1,6 @@
 import { RuntimeErrorBoundary } from "../common/RuntimeErrorBoundary";
 import React from "react";
+import { PageThemeScope, ThemeSwitcher, themePreferenceKey } from "../ui-theme";
 import { useParams } from "react-router-dom";
 import { PageModel, PageSection } from "../types/page";
 import { PageRuntimeProvider } from "../pageRuntime/PageRuntimeProvider";
@@ -31,7 +32,7 @@ export const DynamicPageRenderer: React.FC<DynamicPageRendererProps> = ({
   className = "",
 }) => {
   const routeParams = useParams();
-  const { buildPath } = useTenantProject();
+  const { buildPath, tenant, project } = useTenantProject();
   const runtimePage = React.useMemo(
     () => page ?? { name: "", sections },
     [page, sections],
@@ -45,9 +46,20 @@ export const DynamicPageRenderer: React.FC<DynamicPageRendererProps> = ({
     [buildPath, page, pages, routeParams],
   );
 
+  const pageIdentity = runtimePage.id || runtimePage._id || runtimePage.slug || runtimePage.name;
+  // Personal appearance is opt-in per page and isolated by tenant, project and page.
+  const preferenceKey = page?.theme?.allowPersonalization
+    ? themePreferenceKey({ tenant, project, page: pageIdentity })
+    : undefined;
+
   return (
     <RuntimeErrorBoundary resetKey={runtimePage.id || runtimePage._id || runtimePage.name}><PageRuntimeProvider page={runtimePage}>
-      <Header />
+      <PageThemeScope theme={page?.theme} preferenceKey={preferenceKey}>
+      <Header
+        homeRoute={buildPath("/")}
+        pageTitle={runtimePage.name || undefined}
+        actions={preferenceKey ? <ThemeSwitcher /> : undefined}
+      />
       <div className={`dynamic-page-renderer ${className}`}>
         <PageNavigator items={navigatorItems} />
         {navbarFilters.length > 0 && (
@@ -58,11 +70,11 @@ export const DynamicPageRenderer: React.FC<DynamicPageRendererProps> = ({
           </div>
         )}
         {!renderedSections || renderedSections.length === 0 ? (
-          <div className="p-8 text-center text-gray-500">
+          <div className="ui-page-empty">
             <p>No content configured for this page</p>
           </div>
         ) : (
-          <div className="sections-container relative z-0 space-y-6">
+          <div className="sections-container relative z-0">
             {[...renderedSections]
             .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
             .map((section, index) => (
@@ -78,6 +90,7 @@ export const DynamicPageRenderer: React.FC<DynamicPageRendererProps> = ({
           </div>
         )}
       </div>
+      </PageThemeScope>
     </PageRuntimeProvider></RuntimeErrorBoundary>
   );
 };

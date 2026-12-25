@@ -21,8 +21,8 @@
 /* ===== Dynamic Page Renderer ===== */
 .dynamic-page-renderer {
   width: 100%;
-  max-width: 100%;
-  padding: 1rem;
+  max-width: var(--ui-page-max-width, 100%);
+  padding: var(--ui-page-padding, 1rem);
 }
 
 .sections-container {
@@ -37,7 +37,7 @@
   .grid-section {
     display: flex !important;
     flex-direction: column;
-    gap: 1rem !important;
+    gap: var(--ui-page-section-gap, 1rem) !important;
   }
 
   .grid-cell {
@@ -46,21 +46,21 @@
   }
 
   .dynamic-page-renderer {
-    padding: 0.5rem;
+    padding: var(--ui-page-padding, 0.5rem);
   }
 }
 
 /* Tablet: Reduce gap sizes */
 @media (min-width: 769px) and (max-width: 1024px) {
   .grid-section {
-    gap: 12px !important;
+    gap: var(--ui-page-section-gap, 12px) !important;
   }
 }
 
 /* Desktop: Full layout */
 @media (min-width: 1025px) {
   .dynamic-page-renderer {
-    padding: 1.5rem;
+    padding: var(--ui-page-padding, 1.5rem);
   }
 }
 

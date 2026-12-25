@@ -29,6 +29,7 @@ export type SortConfig = {
 };
 
 export type GenericTableProps<T> = {
+  theme?: import("../../../../ui-theme/types").UIThemeConfig;
   searchPlaceholder?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   rows: any[];

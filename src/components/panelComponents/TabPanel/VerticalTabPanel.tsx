@@ -58,14 +58,14 @@ const VerticalTabPanelResponsive: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex flex-col border rounded-lg border-gray-200 bg-white w-[98%] mx-auto my-6">
+    <div className="flex w-full flex-col">
       {/* Small Screen Top Bar */}
-      <div className="md:hidden flex items-center p-4 border-b sticky top-16 ">
+      <div className="flex items-center border-b border-[var(--ui-page-border,#e5e5e5)] pb-2 md:hidden">
         <GenericButton onClick={() => setIsMenuOpen(true)} variant="icon">
           <MdOutlineMenu size={24} />
         </GenericButton>
         <div className="ml-4">
-          <P1 className="text-blue-500">
+          <P1 className="font-medium">
             {t(activeAdjustedTab?.label || "")}
           </P1>
         </div>
@@ -73,32 +73,36 @@ const VerticalTabPanelResponsive: React.FC<Props> = ({
 
       <div className="flex flex-1 ">
         <div
-          className={`hidden md:flex flex-col pt-10 ${
+          className={`sticky top-20 hidden h-fit shrink-0 flex-col gap-0.5 md:flex ${
             sideClassName ? sideClassName : "w-48"
-          } border-r h-fit sticky top-16`}
+          }`}
         >
           {adjustedTabs.map((tab, index) => (
-            <div
+            <button
               key={index}
+              type="button"
+              aria-current={activeTab === tab.adjustedNumber ? "true" : undefined}
               onClick={() => handleTabChange(tab)}
-              className={`px-4 py-3 flex flex-row items-center gap-2 cursor-pointer ${
-                activeTab === tab.adjustedNumber ? "text-blue-500" : ""
+              className={`flex min-h-9 w-full flex-row items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors ${
+                activeTab === tab.adjustedNumber
+                  ? "bg-[var(--ui-table-hover-background,#f5f5f5)] text-[var(--ui-page-text,#171717)]"
+                  : "text-[var(--ui-page-muted,#737373)] hover:text-[var(--ui-page-text,#171717)]"
               }`}
             >
               {tab.icon}
-              <P1 className="inline ml-2">{t(tab.label)}</P1>
-            </div>
+              <span>{t(tab.label)}</span>
+            </button>
           ))}
         </div>
         <div className="flex-1 min-w-0 overflow-x-auto">
           {filters && filters.length > 0 && (
-            <div className="px-6 py-4 border-b flex flex-row flex-wrap gap-4 items-center justify-end">
+            <div className="flex flex-row pb-4 flex-wrap gap-4 items-center justify-end">
               {filters.map((filter, idx) => (
                 <div key={idx}>{filter}</div>
               ))}
             </div>
           )}
-          <div className="p-4">
+          <div className="pt-4 md:pl-6 md:pt-0">
             {activeAdjustedTab?.content}
           </div>
         </div>
@@ -116,18 +120,22 @@ const VerticalTabPanelResponsive: React.FC<Props> = ({
               </P1>
             </div>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col p-2">
             {adjustedTabs.map((tab, index) => (
-              <div
-                key={index}
-                onClick={() => handleTabChange(tab)}
-                className={`px-4 py-3 flex flex-row items-center gap-2 cursor-pointer ${
-                  activeTab === tab.adjustedNumber ? "text-blue-500" : ""
-                }`}
-              >
-                {tab.icon}
-                <P1 className="inline ml-2">{t(tab.label)}</P1>
-              </div>
+              <button
+              key={index}
+              type="button"
+              aria-current={activeTab === tab.adjustedNumber ? "true" : undefined}
+              onClick={() => handleTabChange(tab)}
+              className={`flex min-h-9 w-full flex-row items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors ${
+                activeTab === tab.adjustedNumber
+                  ? "bg-[var(--ui-table-hover-background,#f5f5f5)] text-[var(--ui-page-text,#171717)]"
+                  : "text-[var(--ui-page-muted,#737373)] hover:text-[var(--ui-page-text,#171717)]"
+              }`}
+            >
+              {tab.icon}
+              <span>{t(tab.label)}</span>
+            </button>
             ))}
             {filters && filters.length > 0 && (
               <div className="p-4">

@@ -29,17 +29,17 @@ export class RuntimeErrorBoundary extends Component<
       return (
         <div
           role="alert"
-          className="m-4 rounded-lg border border-red-200 bg-white p-6 text-neutral-800"
+          className="my-1 rounded-xl border border-neutral-200 bg-white p-6 text-neutral-900 shadow-xs"
         >
-          <h2 className="font-semibold">
+          <h2 className="text-sm font-semibold">
             This content could not be displayed.
           </h2>
-          <p className="my-2 text-sm">
+          <p className="mb-4 mt-1 text-sm text-neutral-500">
             Try again to reload this part of the page.
           </p>
           <button
             type="button"
-            className="rounded border px-3 py-2 focus-visible:ring-2"
+            className="inline-flex h-8 items-center rounded-lg border border-neutral-200 bg-white px-3 text-sm font-medium transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
             onClick={this.retry}
           >
             Try again

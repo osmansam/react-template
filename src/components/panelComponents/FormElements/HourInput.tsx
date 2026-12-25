@@ -1,3 +1,5 @@
+import { useUITheme } from "../../../ui-theme";
+import { uiSelectStyles } from "../../../ui-theme/selectStyles";
 import { useState } from "react";
 import Select from "react-select";
 
@@ -25,6 +27,7 @@ const HourInput = ({
   requiredField = false,
   isReadOnly = false,
 }: HourInputProps) => {
+  const themed = useUITheme();
   const [selectedHour, setSelectedHour] = useState<string>(
     value ? value.split(":")[0] : "00"
   );
@@ -43,19 +46,21 @@ const HourInput = ({
     <div className="flex flex-col gap-2 w-full">
       {label && (
         <label className="text-sm font-medium">
-          {label} {requiredField && <span className="text-red-500">*</span>}
+          {label} {requiredField && <span className={themed ? "ui-danger-text" : "text-red-500"}>*</span>}
         </label>
       )}
       <div className="flex gap-2 items-center">
         {/* Hour Dropdown */}
         <Select
           options={hourOptions}
+          aria-label={`${label || "Time"} hours`}
           value={hourOptions.find((option) => option.value === selectedHour)}
           onChange={(option) =>
             option && handleChange(option.value, selectedMinute)
           }
           isDisabled={isReadOnly}
-          className="w-24"
+          styles={themed ? uiSelectStyles : undefined}
+          className={themed ? "ui-hour-select" : "w-24"}
           menuPosition="fixed"
         />
 
@@ -64,6 +69,7 @@ const HourInput = ({
         {/* Minute Dropdown */}
         <Select
           options={minuteOptions}
+          aria-label={`${label || "Time"} minutes`}
           value={minuteOptions.find(
             (option) => option.value === selectedMinute
           )}
@@ -71,7 +77,8 @@ const HourInput = ({
             option && handleChange(selectedHour, option.value)
           }
           isDisabled={isReadOnly}
-          className="w-24"
+          styles={themed ? uiSelectStyles : undefined}
+          className={themed ? "ui-hour-select" : "w-24"}
           menuPosition="fixed"
         />
       </div>

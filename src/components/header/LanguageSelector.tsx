@@ -65,7 +65,7 @@ export function LanguageSelector() {
       <span className="sr-only">Language</span>
       <select
         aria-label="Language"
-        className="rounded-md border border-neutral-300 bg-white px-2 py-1.5"
+        className="h-8 cursor-pointer rounded-lg border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] px-2 text-xs font-medium text-[var(--ui-page-text,#404040)]"
         value={locale || initial}
         onChange={(event) => {
           const next = event.target.value;

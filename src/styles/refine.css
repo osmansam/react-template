@@ -1,0 +1,101 @@
+/*
+ * Finishing layer. Additive only: remove the import in App.tsx to turn it off.
+ * Unlayered and loaded before index.css, so selectors double a class where
+ * they need to win over an equal rule there.
+ */
+
+/* Shell greys match the page theme's defaults instead of a second, bluer set. */
+:root:root {
+  --rt-shell-subtle: #f9fafb;
+  --rt-shell-text: #111827;
+  --rt-shell-muted: #596477;
+  --rt-shell-faint: #6b7280;
+  --rt-shell-hover: #f3f4f6;
+}
+
+.rt-sidebar.rt-sidebar .rt-sidebar__logout { color: var(--rt-shell-muted); }
+.rt-sidebar.rt-sidebar .rt-sidebar__logout:hover { background: var(--rt-shell-hover); color: #b91c1c; }
+
+/* Pressed icon buttons keep their icon visible while hovered. */
+.ui-icon-button.ui-icon-button[aria-pressed="true"]:hover {
+  background: var(--ui-table-accent);
+  color: var(--ui-table-accent-foreground);
+}
+
+.ui-data-table.ui-data-table td { font-variant-numeric: tabular-nums; }
+
+/* Row actions remain reachable when a wide table scrolls sideways. */
+@media (min-width: 768px) {
+  .ui-data-table.ui-data-table > tbody > tr > td:last-child:has(> .ui-table-actions) {
+    position: sticky;
+    inset-inline-end: 0;
+    background: inherit;
+  }
+}
+:where(.ui-data-table > tbody > tr) { background-color: var(--ui-table-surface); }
+
+/* Date field: the MUI wrapper owns the border and height, not the inner input. */
+:is(.ui-page-scope, .ui-table-scope, .ui-portal-scope) .MuiOutlinedInput-root input.MuiOutlinedInput-input {
+  box-sizing: border-box;
+  min-height: 0;
+  height: calc(var(--ui-table-control-height) - 2px);
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+:is(.ui-page-scope, .ui-table-scope, .ui-portal-scope) .MuiOutlinedInput-root:not(.Mui-focused) fieldset {
+  border-color: var(--ui-table-border) !important;
+}
+
+/* A checkbox field is a checkbox, not a button that contains one. */
+:is(.ui-page-scope, .ui-table-scope, .ui-portal-scope) .flex.justify-between.w-full > button[aria-pressed]:not(:hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Native controls follow the page theme's mode. */
+[data-ui-mode="dark"] { color-scheme: dark; }
+
+/* Theme empty state reads as a state, not a stray sentence. */
+.ui-page-empty.ui-page-empty {
+  display: grid;
+  min-height: 50vh;
+  place-items: center;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 639px) {
+  /* The theme picker shares a narrow header with the logo, language and menu. */
+  .ui-theme-switcher.ui-theme-switcher .ui-theme-switcher__label { display: none; }
+  .ui-theme-switcher.ui-theme-switcher .ui-theme-switcher__select { width: 5rem; text-overflow: ellipsis; }
+
+  /* Confirmation dialogs keep a gutter. */
+  .ui-modal-surface.fixed.max-w-md { width: calc(100vw - 2rem); }
+}
+
+/* Toasts */
+.Toastify .Toastify__toast {
+  min-height: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rt-shell-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+  color: var(--rt-shell-text);
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+
+/* A page in dark mode gets a dark sidebar as well, so the whole screen matches. */
+:root:has(.ui-page-scope[data-ui-mode="dark"]) {
+  --rt-shell-surface: #131c2b;
+  --rt-shell-subtle: #1b2535;
+  --rt-shell-border: #2a3648;
+  --rt-shell-border-strong: #3a475b;
+  --rt-shell-text: #f1f5f9;
+  --rt-shell-muted: #a9b5c6;
+  --rt-shell-faint: #8592a5;
+  --rt-shell-hover: #1e2a3c;
+  --rt-shell-active: color-mix(in srgb, var(--brand-primary, #1d4ed8) 30%, #131c2b);
+  --rt-shell-active-text: color-mix(in srgb, var(--brand-primary, #1d4ed8) 30%, white);
+}

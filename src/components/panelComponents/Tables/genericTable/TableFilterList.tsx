@@ -16,9 +16,9 @@ export const TableFilterList = ({
         (filter, index) =>
           filter.isUpperSide === isUpper &&
           !filter.isDisabled && (
-            <div key={index} className="flex flex-row gap-2 items-center mr-1">
+            <div key={index} className="ui-table-filter-chip">
               {filter.label && (
-                <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                <span className="whitespace-nowrap">
                   {filter.label}
                 </span>
               )}

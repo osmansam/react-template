@@ -27,6 +27,7 @@ import GenericPaginatedPage from "./panelComponents/FormElements/GenericPaginate
 import GenericUnpaginatedPage from "./panelComponents/FormElements/GenericUnpaginatedPage";
 import GenericTabPage from "./panelComponents/FormElements/GenericTabPage";
 import { canonicalizeTabKeyValue } from "./panelComponents/FormElements/tabInstanceKey";
+import { DASHBOARD_COMPONENT_TYPE, type DashboardBlockConfig } from "../dashboardBlocks/types";
 import DistributionBlocks from "./panelComponents/FormElements/DistributionBlocks";
 import InfoBlocks from "./panelComponents/FormElements/InfoBlocks";
 import UnifiedTabPanel from "./panelComponents/TabPanel/UnifiedTabPanel";
@@ -34,6 +35,7 @@ import UnifiedTabPanel from "./panelComponents/TabPanel/UnifiedTabPanel";
 const VisualBlock = lazy(() => import("../visualBuilder/VisualBlock"));
 const DynamicCalendar = lazy(() => import("./calendar/DynamicCalendar"));
 const DynamicChart = lazy(() => import("./charts/DynamicChart"));
+const DashboardBlock = lazy(() => import("../dashboardBlocks/DashboardBlock"));
 const DynamicForm = lazy(() => import("./forms/DynamicForm"));
 const RelationMatrix = lazy(() => import("./RelationMatrix"));
 
@@ -177,6 +179,22 @@ const RenderReadyComponent: React.FC<{
     shouldFetchGrouping,
     "groupOptions",
   );
+
+  // Kept outside the switch: page.ts does not list this type yet.
+  if ((type as string) === DASHBOARD_COMPONENT_TYPE) {
+    return (
+      <Suspense fallback={<LoadingPanel message="Loading block..." />}>
+        <DashboardBlock
+          title={title}
+          config={props?.dashboard as DashboardBlockConfig | undefined}
+          connected={connected}
+          dataBinding={resolvedDataBinding}
+          resolvedParams={resolvedParams}
+          sourceRevision={requestSourceRevision}
+        />
+      </Suspense>
+    );
+  }
 
   switch (type) {
     case "relationMatrix":
@@ -520,7 +538,8 @@ const RenderReadyComponent: React.FC<{
   }
 });
 
-const requestComponentTypes = new Set([
+const requestComponentTypes = new Set<string>([
+  DASHBOARD_COMPONENT_TYPE,
   "table",
   "tabPanel",
   "calendar",

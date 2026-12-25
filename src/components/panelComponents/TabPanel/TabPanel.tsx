@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useGeneralContext } from "../../../context/General.context";
 import "../../../index.css";
-import { P1 } from "../Typography";
 import { Tab } from "../shared/types";
 
 // active tab is required to be outside so that when the item added into the tab and tabpanel is rerendered, the active tab will not be reset.
@@ -58,7 +57,7 @@ const TabPanel: React.FC<Props> = ({
   }>({ width: 0, left: 0 });
   const [showLeftButton, setShowLeftButton] = useState(false);
   const [showRightButton, setShowRightButton] = useState(false);
-  const tabsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const tabsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const hasPositionedActiveTabRef = useRef(false);
   const { i18n } = useTranslation();
@@ -132,47 +131,51 @@ const TabPanel: React.FC<Props> = ({
 
   return (
     <div
-      className={` flex flex-col border h-max rounded-lg border-gray-200 bg-white w-[98%] mx-auto __className_a182b8 `}
+      className={"flex h-max w-full flex-col"}
     >
-      <div className="flex flex-row border-b relative">
+      <div className="relative flex flex-row border-b border-[var(--ui-page-border,#e5e5e5)]">
         {/* Sol scroll butonu */}
         {showLeftButton && (
           <button
             onClick={() => scrollToDirection("left")}
-            className="absolute left-0 top-0 bottom-0 z-20 w-12 bg-gradient-to-r from-white/85 via-white/70 to-transparent backdrop-blur-[2px] flex items-center justify-start hover:from-gray-50/85 transition-all duration-300 hover:scale-105 group animate-fade-in"
+            className="absolute left-0 top-0 bottom-0 z-20 w-12 bg-gradient-to-r from-white/85 via-white/70 to-transparent backdrop-blur-[2px] flex items-center justify-start hover:from-gray-50/85 transition-all duration-300 group"
             aria-label="Scroll left"
           >
             <div className="ml-1 p-1.5 rounded-full hover:bg-gray-200/40 transition-colors shadow-sm">
-              <FiChevronLeft className="text-gray-700 text-2xl group-hover:text-gray-900 transition-colors" />
+              <FiChevronLeft className="text-neutral-600 text-lg group-hover:text-gray-900 transition-colors" />
             </div>
           </button>
         )}
 
         <div
           ref={containerRef}
-          className={`flex flex-row relative overflow-x-auto scroll-smooth scrollbar-hide ${
-            topClassName ? "py-5" : "py-6"
-          }`}
+          className={`flex flex-row relative overflow-x-auto scroll-smooth scrollbar-hide gap-1`}
+          role="tablist"
         >
           {adjustedTabs
             .filter((tab) => !tab.isDisabled)
             .map((tab, index) => (
-              <div
+              <button
                 key={index}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.adjustedNumber}
                 ref={(el) => (tabsRef.current[index] = el)}
-                className={`px-4  flex flex-row items-center gap-2 cursor-pointer ${
-                  activeTab === tab.adjustedNumber ? "text-blue-500" : ""
+                className={`flex h-10 shrink-0 flex-row items-center gap-2 rounded-t-md px-3 transition-colors focus-visible:outline-offset-[-2px] ${
+                  activeTab === tab.adjustedNumber
+                    ? "text-[var(--ui-page-text,#171717)]"
+                    : "text-[var(--ui-page-muted,#737373)] hover:text-[var(--ui-page-text,#171717)]"
                 }`}
                 onClick={() => handleTabChange(tab)}
               >
                 {tab.icon}
-                <P1 className="w-max">
+                <span className="w-max text-sm font-medium">
                   {isLanguageChange ? t(tab.label) : tab.label}
-                </P1>
-              </div>
+                </span>
+              </button>
             ))}
           <div
-            className="absolute bottom-0 h-0.5 bg-blue-500 transition-all duration-300"
+            className="absolute bottom-0 h-0.5 bg-[var(--ui-page-accent,#171717)] transition-all duration-200"
             style={{
               width: `${indicatorStyle.width}px`,
               transform: `translateX(${indicatorStyle.left}px)`,
@@ -184,11 +187,11 @@ const TabPanel: React.FC<Props> = ({
         {showRightButton && (
           <button
             onClick={() => scrollToDirection("right")}
-            className="absolute right-0 top-0 bottom-0 z-20 w-12 bg-gradient-to-l from-white/85 via-white/70 to-transparent backdrop-blur-[2px] flex items-center justify-end hover:from-gray-50/85 transition-all duration-300 hover:scale-105 group animate-fade-in"
+            className="absolute right-0 top-0 bottom-0 z-20 w-12 bg-gradient-to-l from-white/85 via-white/70 to-transparent backdrop-blur-[2px] flex items-center justify-end hover:from-gray-50/85 transition-all duration-300 group"
             aria-label="Scroll right"
           >
-            <div className="mr-1 p-1.5 rounded-full hover:bg-gray-200/40 transition-colors shadow-sm animate-pulse-once">
-              <FiChevronRight className="text-gray-700 text-2xl group-hover:text-gray-900 transition-colors" />
+            <div className="mr-1 p-1.5 rounded-full hover:bg-gray-200/40 transition-colors shadow-sm">
+              <FiChevronRight className="text-neutral-600 text-lg group-hover:text-gray-900 transition-colors" />
             </div>
           </button>
         )}
@@ -203,7 +206,7 @@ const TabPanel: React.FC<Props> = ({
         )}
       </div>
       {activeAdjustedTab?.content && !activeAdjustedTab?.isDisabled && (
-        <div className={`${topClassName ? "pt-3" : "py-6"} px-2`}>
+        <div role="tabpanel" className={topClassName ? "pt-3" : "pt-5"}>
           {activeAdjustedTab.content}
         </div>
       )}

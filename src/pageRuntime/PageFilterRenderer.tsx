@@ -102,10 +102,10 @@ export const PageFilterRenderer: React.FC<PageFilterRendererProps> = ({
     return (
       <label className="flex min-w-44 flex-col gap-1 text-sm">
         {label && (
-          <span className="font-medium text-neutral-700">{label}</span>
+          <span className="text-xs font-medium text-[var(--ui-page-muted,#737373)]">{label}</span>
         )}
         <input
-          className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+          className="rounded-lg border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] px-3 py-2 text-sm text-[var(--ui-page-text,#171717)]"
           type="date"
           value={dateInputValue(value)}
           onChange={(event) => setValue(singleDateValue(event.target.value))}
@@ -129,7 +129,7 @@ export const PageFilterRenderer: React.FC<PageFilterRendererProps> = ({
 
   if (filter.type === "boolean") {
     return (
-      <label className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm">
+      <label className="flex items-center gap-2 rounded-lg border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] px-3 py-2 text-sm text-[var(--ui-page-text,#171717)]">
         <input
           type="checkbox"
           checked={Boolean(value)}
@@ -143,10 +143,10 @@ export const PageFilterRenderer: React.FC<PageFilterRendererProps> = ({
   return (
     <label className="flex min-w-44 flex-col gap-1 text-sm">
       {label && (
-        <span className="font-medium text-neutral-700">{label}</span>
+        <span className="text-xs font-medium text-[var(--ui-page-muted,#737373)]">{label}</span>
       )}
       <input
-        className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
+        className="rounded-lg border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] px-3 py-2 text-sm text-[var(--ui-page-text,#171717)]"
         type={filter.type === "number" ? "number" : "text"}
         value={stringifyValue(value)}
         onChange={(event) => setValue(parseValue(event.target.value, filter))}
@@ -187,13 +187,13 @@ const DateRangeFilter: React.FC<{
   return (
     <div className="flex min-w-72 flex-col gap-1 text-sm">
       {label && (
-        <span className="font-medium text-neutral-700">{label}</span>
+        <span className="text-xs font-medium text-[var(--ui-page-muted,#737373)]">{label}</span>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <label className="flex flex-col gap-1 text-xs text-neutral-500">
-          Start date
+      <div className="flex items-center gap-2">
+        <label className="flex min-w-0 flex-1">
+          <span className="sr-only">Start date</span>
           <input
-            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900"
+            className="w-full rounded-lg border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] px-3 py-2 text-sm text-[var(--ui-page-text,#171717)]"
             type="date"
             value={draft.start}
             onChange={(event) =>
@@ -201,10 +201,11 @@ const DateRangeFilter: React.FC<{
             }
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-neutral-500">
-          End date
+        <span aria-hidden="true" className="text-[var(--ui-page-muted,#737373)]">–</span>
+        <label className="flex min-w-0 flex-1">
+          <span className="sr-only">End date</span>
           <input
-            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900"
+            className="w-full rounded-lg border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] px-3 py-2 text-sm text-[var(--ui-page-text,#171717)]"
             type="date"
             value={draft.end}
             onChange={(event) =>

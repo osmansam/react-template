@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { useDialogFocus } from "../../../ui-theme/useDialogFocus";
+import { ThemePortalScope } from "../../../ui-theme";
+import { useRef } from "react";
 import { createPortal } from "react-dom";
 
 type Props = {
@@ -9,23 +11,17 @@ type Props = {
 };
 
 const ImageModal = ({ isOpen, close, generalClassName, img }: Props) => {
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [close, isOpen]);
+  const panel = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, panel, close);
 
   if (!isOpen || typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 p-4"
+    <ThemePortalScope><div
+      className="ui-modal-backdrop fixed inset-0 z-[99999] flex items-center justify-center"
       onClick={close}
+      ref={panel}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Image preview"
@@ -37,7 +33,7 @@ const ImageModal = ({ isOpen, close, generalClassName, img }: Props) => {
         <button
           type="button"
           onClick={close}
-          className="absolute -right-3 -top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-2xl leading-none text-neutral-700 shadow-lg transition-colors hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+          className="ui-icon-button absolute right-3 top-3 z-10 shadow-md"
           aria-label="Close image preview"
         >
           ×
@@ -45,10 +41,10 @@ const ImageModal = ({ isOpen, close, generalClassName, img }: Props) => {
         <img
           src={img}
           alt="Full-size preview"
-          className={`max-h-[85vh] max-w-[90vw] rounded-lg object-contain shadow-2xl ${generalClassName || ""}`}
+          className={`ui-modal-image ${generalClassName || ""}`}
         />
       </div>
-    </div>,
+    </div></ThemePortalScope>,
     document.body,
   );
 };

@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useMemo, type ReactNode } from "react";
+import { useUITheme } from "../../ui-theme";
+import { CHART_COLORS, CHART_SEQUENCE, CHART_THEME } from "./chartTheme";
 import { useGetPipeline, useGetWorkflowData } from "../../utils/dynamic";
 
 export type ChartType =
@@ -164,62 +166,118 @@ const getChartComponent = (type: ChartType) => {
   }
 };
 
-// Default configurations for each chart type
-const getDefaultConfig = (type: ChartType): Record<string, unknown> => {
-  const commonMargin = { top: 50, right: 130, bottom: 50, left: 60 };
+const axis = { tickSize: 0, tickPadding: 10, tickRotation: 0 };
+
+// Default configurations for each chart type. Room for a legend is reserved
+// only when the author configured one; authored options always win.
+const getDefaultConfig = (
+  type: ChartType,
+  dark: boolean,
+  hasLegend: boolean,
+  seriesCount: number,
+): Record<string, unknown> => {
+  const colors = dark ? CHART_COLORS.dark : CHART_COLORS.light;
+  const base = { theme: CHART_THEME };
+  const plotMargin = { top: 16, right: hasLegend ? 130 : 24, bottom: 40, left: 52 };
 
   switch (type) {
     case "bar":
       return {
-        margin: commonMargin,
-        padding: 0.3,
+        ...base,
+        colors,
+        margin: plotMargin,
+        padding: 0.45,
+        innerPadding: 2,
+        borderRadius: 4,
         valueScale: { type: "linear" },
         indexScale: { type: "band", round: true },
-        colors: { scheme: "nivo" },
-        axisBottom: { tickSize: 5, tickPadding: 5, tickRotation: 0 },
-        axisLeft: { tickSize: 5, tickPadding: 5, tickRotation: 0 },
-        labelSkipWidth: 12,
-        labelSkipHeight: 12,
+        axisBottom: axis,
+        axisLeft: { ...axis, tickValues: 5 },
+        gridYValues: 5,
+        labelTextColor: "#ffffff",
+        labelSkipWidth: 24,
+        labelSkipHeight: 20,
       };
-    case "line":
+    case "line": {
+      const needsLegend = !hasLegend && seriesCount > 1;
       return {
-        margin: { top: 50, right: 110, bottom: 50, left: 60 },
+        ...base,
+        colors,
+        margin: { ...plotMargin, bottom: needsLegend ? 68 : 40 },
         xScale: { type: "point" },
         yScale: { type: "linear", min: "auto", max: "auto" },
-        axisBottom: { tickSize: 5, tickPadding: 5, tickRotation: 0 },
-        axisLeft: { tickSize: 5, tickPadding: 5, tickRotation: 0 },
-        pointSize: 10,
+        axisBottom: axis,
+        axisLeft: { ...axis, tickValues: 5 },
+        enableGridX: false,
+        gridYValues: 5,
+        lineWidth: 2,
+        pointSize: 8,
         pointBorderWidth: 2,
+        pointColor: { from: "series.color" },
+        pointBorderColor: "var(--ui-page-surface, #ffffff)",
         useMesh: true,
+        ...(needsLegend
+          ? {
+              legends: [
+                {
+                  anchor: "bottom-left",
+                  direction: "row",
+                  translateY: 64,
+                  itemWidth: 96,
+                  itemHeight: 16,
+                  symbolSize: 8,
+                  symbolShape: "circle",
+                },
+              ],
+            }
+          : {}),
       };
+    }
     case "pie":
       return {
-        margin: { top: 40, right: 80, bottom: 80, left: 80 },
-        innerRadius: 0.5,
-        padAngle: 0.7,
+        ...base,
+        colors,
+        margin: { top: 28, right: 88, bottom: 28, left: 88 },
+        innerRadius: 0.66,
+        padAngle: 1.2,
         cornerRadius: 3,
-        activeOuterRadiusOffset: 8,
+        activeOuterRadiusOffset: 4,
+        enableArcLabels: false,
+        arcLinkLabel: (slice: { id: string | number; value: number }) =>
+          `${slice.id} (${slice.value})`,
+        arcLinkLabelsTextColor: "var(--ui-page-text, #171717)",
+        arcLinkLabelsColor: { from: "color" },
+        arcLinkLabelsThickness: 1.5,
+        arcLinkLabelsDiagonalLength: 10,
+        arcLinkLabelsStraightLength: 10,
       };
     case "radar":
       return {
-        margin: { top: 70, right: 80, bottom: 40, left: 80 },
+        ...base,
+        colors,
+        margin: { top: 48, right: 80, bottom: 32, left: 80 },
         curve: "linearClosed",
+        fillOpacity: 0.1,
+        gridShape: "linear",
       };
     case "heatmap":
       return {
+        ...base,
         margin: { top: 60, right: 90, bottom: 60, left: 90 },
-        axisTop: { tickSize: 5, tickPadding: 5, tickRotation: -90 },
-        axisLeft: { tickSize: 5, tickPadding: 5, tickRotation: 0 },
+        colors: { type: "sequential", colors: [CHART_SEQUENCE[0], CHART_SEQUENCE[3]] },
+        axisTop: { ...axis, tickRotation: -90 },
+        axisLeft: axis,
       };
     case "calendar":
       return {
-        margin: { top: 40, right: 40, bottom: 40, left: 40 },
-        emptyColor: "#eeeeee",
+        ...base,
+        margin: { top: 32, right: 24, bottom: 40, left: 32 },
+        emptyColor: "var(--ui-table-chip-background, #f5f5f5)",
         yearSpacing: 40,
-        monthBorderColor: "#ffffff",
+        monthBorderColor: "var(--ui-page-surface, #ffffff)",
         dayBorderWidth: 2,
-        dayBorderColor: "#ffffff",
-        colors: ["#61cdbb", "#97e3d5", "#e8c1a0", "#f47560"],
+        dayBorderColor: "var(--ui-page-surface, #ffffff)",
+        colors: CHART_SEQUENCE.slice(0, 4),
         legends: [
           {
             anchor: "bottom-right",
@@ -233,10 +291,36 @@ const getDefaultConfig = (type: ChartType): Record<string, unknown> => {
           },
         ],
       };
+    case "funnel":
+    case "sankey":
+    case "sunburst":
+    case "treemap":
+    case "circle-packing":
+      return { ...base, colors, margin: { top: 16, right: hasLegend ? 130 : 24, bottom: 24, left: 24 } };
     default:
-      return { margin: commonMargin };
+      return { ...base, colors, margin: { top: 24, right: 130, bottom: 48, left: 60 } };
   }
 };
+
+const ChartCard = ({ title, height, width, children }: {
+  title?: string;
+  height: number;
+  width: string;
+  children: ReactNode;
+}) => (
+  <section className="h-full w-full rounded-xl border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] p-5 shadow-xs">
+    {title && (
+      <h3 className="mb-4 text-sm font-semibold text-[var(--ui-page-title,#171717)]">{title}</h3>
+    )}
+    <div className="max-w-full" style={{ height, width }}>{children}</div>
+  </section>
+);
+
+const ChartMessage = ({ children }: { children: ReactNode }) => (
+  <div className="flex h-full items-center justify-center text-sm text-[var(--ui-page-muted,#737373)]">
+    <p>{children}</p>
+  </div>
+);
 
 export default function DynamicChart({
   config,
@@ -255,6 +339,7 @@ export default function DynamicChart({
     chartOptions = {},
     dataBinding,
   } = config;
+  const dark = useUITheme()?.theme.mode === "dark";
 
   // Extract schema and pipeline name from either direct props or dataBinding
   const schemaName = dataBinding?.schemaName || directSchemaName || "";
@@ -328,7 +413,12 @@ export default function DynamicChart({
 
   // Merge default config with custom options
   const finalConfig = useMemo(() => {
-    const defaultConfig = getDefaultConfig(type);
+    const defaultConfig = getDefaultConfig(
+      type,
+      dark,
+      Array.isArray(mergedChartOptions.legends) && mergedChartOptions.legends.length > 0,
+      Array.isArray(data) ? data.length : 0,
+    );
     let config = { ...defaultConfig, ...mergedChartOptions };
 
     // Special handling for calendar chart - extract date range from data
@@ -355,58 +445,31 @@ export default function DynamicChart({
     }
 
     return config;
-  }, [type, mergedChartOptions, data]);
+  }, [type, mergedChartOptions, data, dark]);
 
   if (!data || (Array.isArray(data) && data.length === 0)) {
     return (
-      <div className="w-full px-2">
-        {title && (
-          <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-        )}
-        <div
-          className="flex items-center justify-center bg-gray-50 rounded-lg border border-gray-200"
-          style={{ height, width }}
-        >
-          <p className="text-gray-500">No data available</p>
-        </div>
-      </div>
+      <ChartCard title={title} height={height} width={width}>
+        <ChartMessage>No data available</ChartMessage>
+      </ChartCard>
     );
   }
 
   if (!ChartComponent) {
     return (
-      <div className="w-full px-2">
-        {title && (
-          <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-        )}
-        <div
-          className="flex items-center justify-center bg-gray-50 rounded-lg border border-gray-200"
-          style={{ height, width }}
-        >
-          <p className="text-red-500">Unsupported chart type: {type}</p>
-        </div>
-      </div>
+      <ChartCard title={title} height={height} width={width}>
+        <ChartMessage>Unsupported chart type: {type}</ChartMessage>
+      </ChartCard>
     );
   }
 
   return (
-    <div className="w-full px-2">
-      {title && (
-        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-      )}
-      <div style={{ height, width }}>
-        <Suspense
-          fallback={
-            <div className="flex items-center justify-center h-full">
-              <p className="text-gray-500">Loading chart...</p>
-            </div>
-          }
-        >
-          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-          {/* @ts-expect-error - Nivo chart props have complex union types that are too complex for TypeScript */}
-          <ChartComponent data={data as any} {...finalConfig} />
-        </Suspense>
-      </div>
-    </div>
+    <ChartCard title={title} height={height} width={width}>
+      <Suspense fallback={<ChartMessage>Loading chart...</ChartMessage>}>
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        {/* @ts-expect-error - Nivo chart props have complex union types that are too complex for TypeScript */}
+        <ChartComponent data={data as any} {...finalConfig} />
+      </Suspense>
+    </ChartCard>
   );
 }

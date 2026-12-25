@@ -133,6 +133,7 @@ export interface TableCacheConfig {
 }
 
 export interface TableComponentConfig {
+  theme?: import("../ui-theme/types").UIThemeConfig;
   enableSearch?: boolean;
   columns?: TableColumnConfig[];
   rows?: TableRowsConfig;

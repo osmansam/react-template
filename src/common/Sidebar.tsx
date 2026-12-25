@@ -37,7 +37,7 @@ export const Sidebar = () => {
     setIsHoverExpanded,
     resetGeneralContext,
   } = useGeneralContext();
-  const { buildPath } = useTenantProject();
+  const { buildPath, tenant, project } = useTenantProject();
   const previousRouteRef = useRef<string | null>(null);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isExpanded = isSidebarOpen || isHoverExpanded;
@@ -81,7 +81,7 @@ export const Sidebar = () => {
     setIsHoverExpanded(false);
   };
 
-  const renderTabs = (item: SidebarRouteItem, paddingClass = "pl-10") => {
+  const renderTabs = (item: SidebarRouteItem) => {
     if (!isExpanded || !item.path) return null;
 
     const allowedTabs = getAllowedTabs(item);
@@ -93,7 +93,7 @@ export const Sidebar = () => {
     const activeTab = getActiveTab();
 
     return (
-      <div className="mt-1 space-y-1">
+      <div className="rt-sidebar__tabs">
         {allowedTabs.map((tab) => {
           const tabSlug = getTabSlug(tab.label);
           const isActive = itemPath === currentRoute && activeTab === tabSlug;
@@ -101,20 +101,14 @@ export const Sidebar = () => {
           return (
             <button
               key={`${item.path}-${tab.label}`}
+              type="button"
+              aria-current={isActive ? "page" : undefined}
               onClick={() => {
                 resetGeneralContext();
                 navigate(`${buildPath(itemPath)}?tab=${tabSlug}`);
                 window.scrollTo(0, 0);
               }}
-              className={`
-                w-full flex justify-start text-left ${paddingClass} pr-3 py-2 rounded-md
-                text-sm transition-colors active:scale-[0.99]
-                ${
-                  isActive
-                    ? "bg-neutral-100 text-neutral-900 font-medium"
-                    : "text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
-                }
-              `}
+              className="rt-sidebar__tab"
             >
               {t(tab.label)}
             </button>
@@ -196,92 +190,97 @@ export const Sidebar = () => {
   }
 
   return (
-    <>
-      <aside
-        className={`
-          hidden lg:block fixed top-0 left-0 h-screen border-r border-neutral-200 bg-white
-          transition-[width] duration-200 ease-out z-50 will-change-[width]
-          ${isExpanded ? "w-64" : "w-16"}
-        `}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-        <div
-          className={`h-14 flex items-center border-b border-neutral-200 transition-[padding] duration-200 ${
-            isExpanded ? "justify-end px-4" : "justify-center"
-          }`}
+    <aside
+      className={`rt-sidebar ${isExpanded ? "rt-sidebar--expanded" : ""}`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      <div className="rt-sidebar__head">
+        <button
+          type="button"
+          onClick={() => {
+            if (isHoverExpanded && !isSidebarOpen) {
+              setIsHoverExpanded(false);
+              return;
+            }
+
+            if (isSidebarOpen) {
+              setOpenGroups({});
+            }
+            setIsSidebarOpen(!isSidebarOpen);
+          }}
+          className="rt-sidebar__collapse"
+          aria-label={isExpanded ? t("Collapse sidebar") : t("Expand sidebar")}
+          aria-expanded={isExpanded}
         >
-          <button
-            onClick={() => {
-              if (isHoverExpanded && !isSidebarOpen) {
-                setIsHoverExpanded(false);
-                return;
-              }
+          {isExpanded ? (
+            <FiChevronLeft className="text-lg" aria-hidden="true" />
+          ) : (
+            <FiChevronRight className="text-lg" aria-hidden="true" />
+          )}
+        </button>
+      </div>
 
-              if (isSidebarOpen) {
-                setOpenGroups({});
-              }
-              setIsSidebarOpen(!isSidebarOpen);
-            }}
-            className="flex items-center justify-center w-8 h-8 rounded-md text-neutral-600 hover:bg-neutral-100 active:scale-95 transition-colors duration-150"
-            aria-label="Toggle Sidebar"
-          >
-            {isExpanded ? (
-              <FiChevronLeft className="text-lg" />
-            ) : (
-              <FiChevronRight className="text-lg" />
-            )}
-          </button>
-        </div>
-
-        <div className="flex flex-col h-[calc(100%-3.5rem)] py-2 px-2 bg-white overflow-y-auto custom-scrollbar">
-          <div className={`mb-3 flex h-11 items-center rounded-lg border border-neutral-200 bg-neutral-50 ${isExpanded ? "gap-3 px-3" : "justify-center px-1"}`}>
-            <BrandedImage
-              src={navigationLogo(branding, isExpanded)}
-              alt={branding.logoAlt}
-              className="h-8 w-8 shrink-0"
-              fallbackSize={32}
-            />
-            {isExpanded && (
-              <span className="truncate text-sm font-semibold text-neutral-900">
+      <div className="rt-sidebar__scroll custom-scrollbar">
+        <div className="rt-sidebar__brand">
+          <BrandedImage
+            src={navigationLogo(branding, isExpanded)}
+            alt={branding.logoAlt}
+            className="h-8 w-8 shrink-0"
+            fallbackSize={32}
+          />
+          {isExpanded && (
+            <span className="rt-sidebar__brand-copy">
+              <span className="rt-sidebar__brand-name">
                 {branding.displayName}
               </span>
-            )}
-          </div>
-          <div className="mb-3">
-            {isExpanded ? (
-              <AutocompleteInput
-                placeholder={t("Search menu...") || "Search menu..."}
-                value={searchValue}
-                options={menuOptions}
-                onChange={(optionValue) => {
-                  const selectedOption = menuOptions.find(
-                    (option) => option.value === optionValue,
-                  );
+              {(tenant || project) && (
+                <span className="rt-sidebar__brand-scope">
+                  {[tenant, project].filter(Boolean).join(" / ")}
+                </span>
+              )}
+            </span>
+          )}
+        </div>
+        <div className="rt-sidebar__search">
+          {isExpanded ? (
+            <AutocompleteInput
+              placeholder={t("Search menu...") || "Search menu..."}
+              value={searchValue}
+              options={menuOptions}
+              onChange={(optionValue) => {
+                const selectedOption = menuOptions.find(
+                  (option) => option.value === optionValue,
+                );
 
-                  if (selectedOption) {
-                    handleMenuSelect(selectedOption);
-                  } else {
-                    setSearchValue(optionValue);
-                  }
-                }}
-                onClear={() => setSearchValue("")}
-                disabled={false}
-                isOnClearActive={true}
-                className="px-3 py-2 border border-neutral-300 rounded-md text-sm"
-                minCharacters={1}
-                clearOnFocus={true}
-              />
-            ) : (
-              <div className="flex h-10 items-center justify-center">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 text-neutral-500">
-                  <FiSearch className="text-sm" />
-                </div>
-              </div>
-            )}
-          </div>
+                if (selectedOption) {
+                  handleMenuSelect(selectedOption);
+                } else {
+                  setSearchValue(optionValue);
+                }
+              }}
+              onClear={() => setSearchValue("")}
+              disabled={false}
+              isOnClearActive={true}
+              className="rt-sidebar__search-input"
+              minCharacters={1}
+              clearOnFocus={true}
+            />
+          ) : (
+            <button
+              type="button"
+              className="rt-sidebar__search-trigger"
+              aria-label={t("Search menu...")}
+              onClick={() => setIsSidebarOpen(true)}
+            >
+              <span className="rt-sidebar__search-icon">
+                <FiSearch className="text-sm" aria-hidden="true" />
+              </span>
+            </button>
+          )}
+        </div>
 
-          <div className="flex-1 space-y-1">
+        <nav className="rt-sidebar__nav" aria-label={t("Primary navigation")}>
             {routes.map((route) => {
               const filteredRouteChildren = getFilteredChildren(route);
 
@@ -293,6 +292,8 @@ export const Sidebar = () => {
                   <div key={route.name}>
                     <SidebarTooltip content={t(route.name)}>
                       <button
+                        type="button"
+                        aria-expanded={Boolean(isGroupOpen)}
                         onClick={() => {
                           if (!isExpanded) {
                             setIsHoverExpanded(true);
@@ -301,22 +302,30 @@ export const Sidebar = () => {
                             toggleGroup(route.name);
                           }
                         }}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-md text-sm font-medium text-neutral-700 hover:bg-neutral-100 active:scale-[0.99] transition-colors"
+                        className="rt-sidebar__item rt-sidebar__group"
                       >
-                        <div className="flex items-center gap-2.5">
-                          <div className="flex items-center justify-center text-neutral-600 flex-shrink-0">
-                            <IconComponent className="text-lg" />
-                          </div>
-                          {isExpanded && (
-                            <span className="text-sm">{t(route.name)}</span>
-                          )}
-                        </div>
-                        {isExpanded &&
-                          (isGroupOpen ? (
-                            <FiChevronDown className="text-xs text-neutral-500" />
-                          ) : (
-                            <FiChevronRight className="text-xs text-neutral-500" />
-                          ))}
+                        <span className="rt-sidebar__icon">
+                          <IconComponent
+                            className="text-lg"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        {isExpanded && <span>{t(route.name)}</span>}
+                        {isExpanded && (
+                          <span className="ml-auto">
+                            {isGroupOpen ? (
+                              <FiChevronDown
+                                className="text-xs"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <FiChevronRight
+                                className="text-xs"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
+                        )}
                       </button>
                     </SidebarTooltip>
 
@@ -329,21 +338,15 @@ export const Sidebar = () => {
 
                         return (
                           <div key={child.name}>
-                            <div className="flex items-center">
+                            <div className="rt-sidebar__row">
                               <button
-                                className={`
-                                  flex-1 flex items-center pl-8 pr-3 py-2 rounded-md text-sm transition-colors active:scale-[0.99]
-                                  ${
-                                    child.path === currentRoute
-                                      ? "bg-neutral-100 text-neutral-900 font-medium"
-                                      : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
-                                  }
-                                  ${
-                                    child.link
-                                      ? "text-neutral-700 hover:text-neutral-900"
-                                      : ""
-                                  }
-                                `}
+                                type="button"
+                                aria-current={
+                                  child.path === currentRoute
+                                    ? "page"
+                                    : undefined
+                                }
+                                className="rt-sidebar__item rt-sidebar__item--child"
                                 onClick={() => handleRouteNavigation(child)}
                               >
                                 {t(child.name)}
@@ -351,23 +354,31 @@ export const Sidebar = () => {
 
                               {isExpanded && childHasTabs && (
                                 <button
+                                  type="button"
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     toggleGroup(childKey);
                                   }}
-                                  className="ml-1 rounded-md p-2 text-neutral-500 hover:bg-neutral-100"
+                                  className="rt-sidebar__disclosure"
+                                  aria-expanded={Boolean(isChildOpen)}
                                   aria-label={`Toggle ${child.name} tabs`}
                                 >
                                   {isChildOpen ? (
-                                    <FiChevronDown className="text-xs" />
+                                    <FiChevronDown
+                                      className="text-xs"
+                                      aria-hidden="true"
+                                    />
                                   ) : (
-                                    <FiChevronRight className="text-xs" />
+                                    <FiChevronRight
+                                      className="text-xs"
+                                      aria-hidden="true"
+                                    />
                                   )}
                                 </button>
                               )}
                             </div>
 
-                            {isChildOpen && renderTabs(child, "pl-12")}
+                            {isChildOpen && renderTabs(child)}
                           </div>
                         );
                       })}
@@ -387,43 +398,45 @@ export const Sidebar = () => {
                 return (
                   <div key={child.name}>
                     <SidebarTooltip content={t(child.name)}>
-                      <div className="flex items-center">
+                      <div className="rt-sidebar__row">
                         <button
-                          className={`
-                            flex-1 flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors active:scale-[0.99]
-                            ${
-                              child.path === currentRoute
-                                ? "bg-neutral-100 text-neutral-900 font-medium"
-                                : "text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900"
-                            }
-                          `}
+                          type="button"
+                          aria-current={
+                            child.path === currentRoute ? "page" : undefined
+                          }
+                          className="rt-sidebar__item"
                           onClick={() => handleRouteNavigation(child)}
                         >
-                          <div
-                            className={`flex items-center justify-center flex-shrink-0 ${
-                              child.path === currentRoute
-                                ? "text-neutral-900"
-                                : "text-neutral-600"
-                            }`}
-                          >
-                            <IconComponent className="text-lg" />
-                          </div>
+                          <span className="rt-sidebar__icon">
+                            <IconComponent
+                              className="text-lg"
+                              aria-hidden="true"
+                            />
+                          </span>
                           {isExpanded && <span>{t(child.name)}</span>}
                         </button>
 
                         {isExpanded && childHasTabs && (
                           <button
+                            type="button"
                             onClick={(event) => {
                               event.stopPropagation();
                               toggleGroup(childKey);
                             }}
-                            className="ml-1 rounded-md p-2 text-neutral-500 hover:bg-neutral-100"
+                            className="rt-sidebar__disclosure"
+                            aria-expanded={Boolean(isChildOpen)}
                             aria-label={`Toggle ${child.name} tabs`}
                           >
                             {isChildOpen ? (
-                              <FiChevronDown className="text-xs" />
+                              <FiChevronDown
+                                className="text-xs"
+                                aria-hidden="true"
+                              />
                             ) : (
-                              <FiChevronRight className="text-xs" />
+                              <FiChevronRight
+                                className="text-xs"
+                                aria-hidden="true"
+                              />
                             )}
                           </button>
                         )}
@@ -444,43 +457,45 @@ export const Sidebar = () => {
               return (
                 <div key={route.name}>
                   <SidebarTooltip content={t(route.name)}>
-                    <div className="flex items-center">
+                    <div className="rt-sidebar__row">
                       <button
-                        className={`
-                          flex-1 flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors active:scale-[0.99]
-                          ${
-                            route.path === currentRoute
-                              ? "bg-neutral-100 text-neutral-900 font-medium"
-                              : "text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900"
-                          }
-                        `}
+                        type="button"
+                        aria-current={
+                          route.path === currentRoute ? "page" : undefined
+                        }
+                        className="rt-sidebar__item"
                         onClick={() => handleRouteNavigation(route)}
                       >
-                        <div
-                          className={`flex items-center justify-center flex-shrink-0 ${
-                            route.path === currentRoute
-                              ? "text-neutral-900"
-                              : "text-neutral-600"
-                          }`}
-                        >
-                          <IconComponent className="text-lg" />
-                        </div>
+                        <span className="rt-sidebar__icon">
+                          <IconComponent
+                            className="text-lg"
+                            aria-hidden="true"
+                          />
+                        </span>
                         {isExpanded && <span>{t(route.name)}</span>}
                       </button>
 
                       {isExpanded && routeHasTabs && (
                         <button
+                          type="button"
                           onClick={(event) => {
                             event.stopPropagation();
                             toggleGroup(route.name);
                           }}
-                          className="ml-1 rounded-md p-2 text-neutral-500 hover:bg-neutral-100"
+                          className="rt-sidebar__disclosure"
+                          aria-expanded={Boolean(isRouteOpen)}
                           aria-label={`Toggle ${route.name} tabs`}
                         >
                           {isRouteOpen ? (
-                            <FiChevronDown className="text-xs" />
+                            <FiChevronDown
+                              className="text-xs"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <FiChevronRight className="text-xs" />
+                            <FiChevronRight
+                              className="text-xs"
+                              aria-hidden="true"
+                            />
                           )}
                         </button>
                       )}
@@ -491,23 +506,23 @@ export const Sidebar = () => {
                 </div>
               );
             })}
-          </div>
+          </nav>
 
-          <div className="border-t border-neutral-200 pt-2 mt-2">
+          <div className="rt-sidebar__footer">
             <SidebarTooltip content={t("Logout")}>
               <button
+                type="button"
                 onClick={handleLogoutClick}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium text-error-600 hover:bg-error-50 hover:text-error-700 active:scale-[0.99] transition-colors"
+                className="rt-sidebar__logout"
               >
-                <div className="flex items-center justify-center flex-shrink-0">
-                  <IoIosLogOut className="text-lg" />
-                </div>
+                <span className="rt-sidebar__icon">
+                  <IoIosLogOut className="text-lg" aria-hidden="true" />
+                </span>
                 {isExpanded && <span>{t("Logout")}</span>}
               </button>
             </SidebarTooltip>
           </div>
-        </div>
-      </aside>
-    </>
+      </div>
+    </aside>
   );
 };

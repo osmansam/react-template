@@ -187,7 +187,7 @@ export const buildBaseRowKeys = ({
       rowKey.node = (row: GenericItem) => {
         const formatted = formatNumberCellValue(row[f.name]);
         if (formatted === null) return <span>-</span>;
-        return renderLinkedCellContent(f, row, linkConfig, <span>{formatted}</span>);
+        return renderLinkedCellContent(f, row, linkConfig, <span className="whitespace-nowrap">{formatted}</span>);
       };
       return rowKey;
     }
@@ -200,7 +200,7 @@ export const buildBaseRowKeys = ({
           f,
           row,
           linkConfig,
-          <span>{formatted} ₺</span>,
+          <span className="whitespace-nowrap">{formatted} ₺</span>,
         );
       };
       return rowKey;
@@ -210,7 +210,7 @@ export const buildBaseRowKeys = ({
       rowKey.node = (row: GenericItem) => {
         const formatted = formatPercentageCellValue(row[f.name]);
         if (formatted === null) return <span>-</span>;
-        return renderLinkedCellContent(f, row, linkConfig, <span>{formatted}</span>);
+        return renderLinkedCellContent(f, row, linkConfig, <span className="whitespace-nowrap">{formatted}</span>);
       };
       return rowKey;
     }
@@ -246,7 +246,7 @@ export const buildBaseRowKeys = ({
           f,
           row,
           linkConfig,
-          <span>{formatted || String(v)}</span>,
+          <span className="whitespace-nowrap">{formatted || String(v)}</span>,
         );
       };
       return rowKey;

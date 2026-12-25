@@ -49,9 +49,9 @@ export const PanelFooterButtons = ({
     (!allRequiredFilled && !optionalCreateButtonActive);
 
   return (
-    <div className="ml-auto flex flex-row gap-4 mt-auto ">
+    <div className="ml-auto flex w-full flex-row items-center justify-end gap-2.5 border-t border-[var(--ui-table-row-border)] pt-4 mt-auto">
       <GenericButton
-        variant="danger"
+        variant="outline"
         size="md"
         onClick={() => {
           isCancelConfirmationDialogExist

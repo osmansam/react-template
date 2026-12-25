@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import {
   TableStateScope,
@@ -19,10 +18,9 @@ import { TableSearchBar } from "./genericTable/TableSearchBar";
 import { TableToolbar } from "./genericTable/TableToolbar";
 import { GenericTableProps } from "./genericTable/types";
 import { useExcelUpload } from "./genericTable/useExcelUpload";
-import { useHeaderScroll } from "./genericTable/useHeaderScroll";
 import { useTableData } from "./genericTable/useTableData";
 import { useTableInteractions } from "./genericTable/useTableInteractions";
-import "./table.css";
+import { TableThemeScope } from "../../../ui-theme";
 
 type Props<T> = GenericTableProps<T>;
 
@@ -167,12 +165,7 @@ const GenericTable = <T,>({
     onVisibleRowIdsChange,
   });
 
-  const {
-    showHeaderLeftButton,
-    showHeaderRightButton,
-    headerScrollRef,
-    scrollHeaderToDirection,
-  } = useHeaderScroll(usedColumns?.length);
+  const headerScrollRef = useRef<HTMLDivElement>(null);
 
   const {
     isExcelMenuOpen,
@@ -209,33 +202,10 @@ const GenericTable = <T,>({
   });
 
   return (
-    <div
-      className={`${
-        filterPanel?.isFilterPanelActive ? "flex flex-row gap-2" : ""
-      }`}
-    >
+    <div className="ui-table-layout">
       {filterPanel?.isFilterPanelActive && <FilterPanel {...filterPanel} />}
-      <div
-        className={`mx-auto w-full overflow-scroll no-scrollbar flex flex-col gap-4 __className_a182b8 `}
-      >
-        <TableSearchBar
-          isSearch={isSearch}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          setCurrentPage={setCurrentPage}
-          searchPlaceholder={searchPlaceholder}
-          outsideSearchProps={outsideSearchProps}
-          showOrientationToggle={Boolean(
-            showOrientationToggle ?? allowOrientationToggle,
-          )}
-          tabOrientation={tabOrientation}
-          setTabOrientation={setTabOrientation}
-          hasSelectionActions={hasSelectionActions}
-          isSelectionActive={isSelectionActive}
-          filters={filters}
-          t={t}
-        />
-        <div className="flex flex-col bg-white border border-gray-100 shadow-sm rounded-lg relative z-0">
+      <div className="ui-table-card">
+        <div className="ui-table-inner">
           <TableToolbar
             title={title}
             hasSelectionActions={hasSelectionActions}
@@ -263,35 +233,27 @@ const GenericTable = <T,>({
             onActionClick={actionOnClick}
             t={t}
           />
-          <div className="px-6 py-4 flex flex-col gap-4 overflow-scroll no-scrollbar w-full  ">
-            <div className="border border-gray-100 rounded-md w-full min-h-60 relative">
-              {showHeaderLeftButton && (
-                <button
-                  onClick={() => scrollHeaderToDirection("left")}
-                  className="absolute left-1 top-6 -translate-y-1/2 z-30 w-10 h-10 md:w-10 md:h-10 bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full flex items-center justify-center hover:bg-white hover:border-blue-400 hover:shadow-md transition-all duration-300 hover:scale-105 shadow-sm touch-manipulation"
-                  aria-label="Scroll left"
-                >
-                  <FiChevronLeft className="text-gray-400 text-lg md:text-xl hover:text-blue-600 transition-colors" />
-                </button>
-              )}
-              {showHeaderRightButton && (
-                <button
-                  onClick={() => scrollHeaderToDirection("right")}
-                  className="absolute right-1 top-6 -translate-y-1/2 z-30 w-10 h-10 md:w-10 md:h-10 bg-white/60 backdrop-blur-sm border border-gray-200/50 rounded-full flex items-center justify-center hover:bg-white hover:border-blue-400 hover:shadow-md transition-all duration-300 hover:scale-105 shadow-sm touch-manipulation"
-                  aria-label="Scroll right"
-                >
-                  <FiChevronRight className="text-gray-400 text-lg md:text-xl hover:text-blue-600 transition-colors" />
-                </button>
-              )}
-              <div
-                ref={headerScrollRef}
-                className={`overflow-auto scroll-smooth relative cursor-grab active:cursor-grabbing ${
-                  rowsPerPage > 50 || rowsPerPage === RowPerPageEnum.ALL
-                    ? "h-[600px]"
-                    : "max-h-[60vh] sm:max-h-[65vh] md:max-h-[70vh]"
-                }`}
-              >
-                <table className="bg-white w-full">
+        <TableSearchBar
+          isSearch={isSearch}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          setCurrentPage={setCurrentPage}
+          searchPlaceholder={searchPlaceholder}
+          outsideSearchProps={outsideSearchProps}
+          showOrientationToggle={Boolean(
+            showOrientationToggle ?? allowOrientationToggle,
+          )}
+          tabOrientation={tabOrientation}
+          setTabOrientation={setTabOrientation}
+          hasSelectionActions={hasSelectionActions}
+          isSelectionActive={isSelectionActive}
+          filters={filters}
+          t={t}
+        />
+          <div className="ui-table-content">
+            <div className="ui-table-frame">
+              <div ref={headerScrollRef} className="ui-table-scroll" tabIndex={0} role="region" aria-label={title ? `${title} ${t("table scroll area")}` : t("Table scroll area")}>
+                <table className="ui-data-table" aria-label={title || t("Records")}>
                   <TableHeader
                     hasSelectionActions={hasSelectionActions}
                     isSelectionActive={isSelectionActive}
@@ -299,11 +261,12 @@ const GenericTable = <T,>({
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
                     currentRows={currentRows}
-                    isCollapsible={isCollapsible}
+                    isCollapsible={isCollapsible || !isCollapsibleCheckActive}
                     usedColumns={usedColumns}
                     usedRowKeys={usedRowKeys}
                     actions={actions}
                     isActionsActive={isActionsActive}
+                    isActionsAtFront={isActionsAtFront}
                     outsideSortProps={outsideSortProps}
                     sortConfig={sortConfig}
                     sortRows={sortRows}
@@ -382,7 +345,9 @@ const GenericTable = <T,>({
 export default function ScopedTable<T>(props: Props<T>) {
   return (
     <TableStateScope>
-      <GenericTable {...props} />
+      <TableThemeScope theme={props.theme}>
+        <GenericTable {...props} />
+      </TableThemeScope>
     </TableStateScope>
   );
 }

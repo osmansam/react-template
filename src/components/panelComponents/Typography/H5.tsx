@@ -1,16 +1,4 @@
-import React from "react";
-
-interface H5Props {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function H5({ className = "", ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h5 {...props} className={`ui-type-h5 ${className}`.trim()} />;
 }
-
-const H5: React.FC<H5Props> = ({ children, className = "" }) => {
-  return (
-    <h5 className={`text-base font-medium leading-6 ${className}`}>
-      {children}
-    </h5>
-  );
-};
-
-export default H5;

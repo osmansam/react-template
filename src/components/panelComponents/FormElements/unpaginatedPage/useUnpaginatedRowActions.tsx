@@ -188,7 +188,7 @@ export function useUnpaginatedRowActions({
       setIsModal: setIsAddOpen,
       isPath: false,
       icon: null,
-      className: "bg-blue-500 hover:text-blue-500 hover:border-blue-500",
+      className: "",
     };
   }, [
     t,

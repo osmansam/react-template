@@ -1,19 +1,4 @@
-import React from "react";
-
-interface OverlineProps {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function Overline({ className = "", ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  return <p {...props} className={`ui-type-overline ${className}`.trim()} />;
 }
-
-const Overline: React.FC<OverlineProps> = ({ children, className = "" }) => {
-  return (
-    <p
-      className={`text-xs font-normal ${className}`}
-      style={{ lineHeight: "31px" }}
-    >
-      {children}
-    </p>
-  );
-};
-
-export default Overline;

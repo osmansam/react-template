@@ -1,0 +1,308 @@
+/* Component layer keeps per-instance utility classes and inline styles authoritative. */
+@layer components {
+  .ui-type-body {
+    font-family: var(--ui-type-body-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-body-font-size, .9375rem);
+    font-weight: var(--ui-type-body-font-weight, 400);
+    line-height: var(--ui-type-body-line-height, 1.5);
+    letter-spacing: var(--ui-type-body-letter-spacing, -.01em);
+    text-transform: var(--ui-type-body-text-transform, none);
+  }
+  .ui-type-heading {
+    font-family: var(--ui-type-heading-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-heading-font-size, .9375rem);
+    font-weight: var(--ui-type-heading-font-weight, 600);
+    line-height: var(--ui-type-heading-line-height, 1.35);
+    letter-spacing: var(--ui-type-heading-letter-spacing, -.02em);
+    text-transform: var(--ui-type-heading-text-transform, none);
+  }
+  .ui-type-table-header {
+    font-family: var(--ui-type-table-header-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-table-header-font-size, .875rem);
+    font-weight: var(--ui-type-table-header-font-weight, 600);
+    line-height: var(--ui-type-table-header-line-height, 1.5);
+    letter-spacing: var(--ui-type-table-header-letter-spacing, -.01em);
+    text-transform: var(--ui-type-table-header-text-transform, none);
+  }
+  .ui-type-table-cell {
+    font-family: var(--ui-type-table-cell-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-table-cell-font-size, .875rem);
+    font-weight: var(--ui-type-table-cell-font-weight, 400);
+    line-height: var(--ui-type-table-cell-line-height, 1.5);
+    letter-spacing: var(--ui-type-table-cell-letter-spacing, -.01em);
+    text-transform: var(--ui-type-table-cell-text-transform, none);
+  }
+  .ui-type-mono {
+    font-family: var(--ui-type-mono-font-family, "SFMono-Regular", Consolas, monospace);
+    font-size: var(--ui-type-mono-font-size, .9375rem);
+    font-weight: var(--ui-type-mono-font-weight, 400);
+    line-height: var(--ui-type-mono-line-height, 1.5);
+    letter-spacing: var(--ui-type-mono-letter-spacing, -.01em);
+    text-transform: var(--ui-type-mono-text-transform, none);
+  }
+  .ui-type-h1 {
+    font-family: var(--ui-type-h1-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-h1-font-size, 1.875rem);
+    font-weight: var(--ui-type-h1-font-weight, 600);
+    line-height: var(--ui-type-h1-line-height, 1.35);
+    letter-spacing: var(--ui-type-h1-letter-spacing, -.02em);
+    text-transform: var(--ui-type-h1-text-transform, none);
+  }
+  .ui-type-h2 {
+    font-family: var(--ui-type-h2-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-h2-font-size, 1.5rem);
+    font-weight: var(--ui-type-h2-font-weight, 600);
+    line-height: var(--ui-type-h2-line-height, 1.35);
+    letter-spacing: var(--ui-type-h2-letter-spacing, -.02em);
+    text-transform: var(--ui-type-h2-text-transform, none);
+  }
+  .ui-type-h3 {
+    font-family: var(--ui-type-h3-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-h3-font-size, 1.3125rem);
+    font-weight: var(--ui-type-h3-font-weight, 600);
+    line-height: var(--ui-type-h3-line-height, 1.35);
+    letter-spacing: var(--ui-type-h3-letter-spacing, -.02em);
+    text-transform: var(--ui-type-h3-text-transform, none);
+  }
+  .ui-type-h4 {
+    font-family: var(--ui-type-h4-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-h4-font-size, 1.125rem);
+    font-weight: var(--ui-type-h4-font-weight, 600);
+    line-height: var(--ui-type-h4-line-height, 1.35);
+    letter-spacing: var(--ui-type-h4-letter-spacing, -.02em);
+    text-transform: var(--ui-type-h4-text-transform, none);
+  }
+  .ui-type-h5 {
+    font-family: var(--ui-type-h5-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-h5-font-size, 1rem);
+    font-weight: var(--ui-type-h5-font-weight, 600);
+    line-height: var(--ui-type-h5-line-height, 1.35);
+    letter-spacing: var(--ui-type-h5-letter-spacing, -.02em);
+    text-transform: var(--ui-type-h5-text-transform, none);
+  }
+  .ui-type-h6 {
+    font-family: var(--ui-type-h6-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-h6-font-size, .875rem);
+    font-weight: var(--ui-type-h6-font-weight, 600);
+    line-height: var(--ui-type-h6-line-height, 1.35);
+    letter-spacing: var(--ui-type-h6-letter-spacing, -.02em);
+    text-transform: var(--ui-type-h6-text-transform, none);
+  }
+  .ui-type-p1 {
+    font-family: var(--ui-type-p1-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-p1-font-size, .9375rem);
+    font-weight: var(--ui-type-p1-font-weight, 400);
+    line-height: var(--ui-type-p1-line-height, 1.5);
+    letter-spacing: var(--ui-type-p1-letter-spacing, -.01em);
+    text-transform: var(--ui-type-p1-text-transform, none);
+  }
+  .ui-type-p2 {
+    font-family: var(--ui-type-p2-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-p2-font-size, .875rem);
+    font-weight: var(--ui-type-p2-font-weight, 400);
+    line-height: var(--ui-type-p2-line-height, 1.5);
+    letter-spacing: var(--ui-type-p2-letter-spacing, -.01em);
+    text-transform: var(--ui-type-p2-text-transform, none);
+  }
+  .ui-type-caption {
+    font-family: var(--ui-type-caption-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-caption-font-size, .75rem);
+    font-weight: var(--ui-type-caption-font-weight, 400);
+    line-height: var(--ui-type-caption-line-height, 1.5);
+    letter-spacing: var(--ui-type-caption-letter-spacing, -.01em);
+    text-transform: var(--ui-type-caption-text-transform, none);
+  }
+  .ui-type-subtitle1 {
+    font-family: var(--ui-type-subtitle1-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-subtitle1-font-size, .9375rem);
+    font-weight: var(--ui-type-subtitle1-font-weight, 400);
+    line-height: var(--ui-type-subtitle1-line-height, 1.5);
+    letter-spacing: var(--ui-type-subtitle1-letter-spacing, -.01em);
+    text-transform: var(--ui-type-subtitle1-text-transform, none);
+  }
+  .ui-type-subtitle2 {
+    font-family: var(--ui-type-subtitle2-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-subtitle2-font-size, .875rem);
+    font-weight: var(--ui-type-subtitle2-font-weight, 400);
+    line-height: var(--ui-type-subtitle2-line-height, 1.5);
+    letter-spacing: var(--ui-type-subtitle2-letter-spacing, -.01em);
+    text-transform: var(--ui-type-subtitle2-text-transform, none);
+  }
+  .ui-type-overline {
+    font-family: var(--ui-type-overline-font-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: var(--ui-type-overline-font-size, .75rem);
+    font-weight: var(--ui-type-overline-font-weight, 400);
+    line-height: var(--ui-type-overline-line-height, 1.5);
+    letter-spacing: var(--ui-type-overline-letter-spacing, .08em);
+    text-transform: var(--ui-type-overline-text-transform, uppercase);
+  }
+
+  .ui-page-scope {
+    min-height: 100vh;
+    background: var(--ui-page-canvas); color: var(--ui-page-text);
+    font-family: var(--ui-type-body-font-family); font-size: var(--ui-type-body-font-size);
+    line-height: var(--ui-type-body-line-height); letter-spacing: var(--ui-type-body-letter-spacing);
+    font-weight: var(--ui-type-body-font-weight); text-transform: var(--ui-type-body-text-transform);
+    color-scheme: light;
+  }
+  .ui-page-scope[data-ui-mode="dark"], .ui-table-scope[data-ui-mode="dark"], .ui-portal-scope[data-ui-mode="dark"] { color-scheme: dark; }
+  .ui-page-scope > .dynamic-page-renderer {
+    padding: var(--ui-page-padding); max-width: var(--ui-page-max-width); margin-inline: auto;
+  }
+  .ui-page-scope .sections-container { gap: var(--ui-page-section-gap); }
+  :where(.ui-page-scope h1, .ui-page-scope h2, .ui-page-scope h3) { color: var(--ui-page-title); }
+  :where(.ui-page-surface) {
+    background: var(--ui-page-surface); border: var(--ui-page-border-width) solid var(--ui-page-border);
+    border-radius: var(--ui-page-radius); box-shadow: var(--ui-page-shadow); padding: var(--ui-page-padding);
+  }
+  .ui-page-scope > .sticky nav {
+    background: var(--ui-page-header-background); color: var(--ui-page-text); border-color: var(--ui-page-border);
+  }
+  .ui-page-scope > .sticky nav > div { padding-inline: var(--ui-page-header-padding); }
+  .ui-page-scope > .sticky nav span { color: inherit; }
+  :where(.ui-page-scope) a { color: var(--ui-page-accent); }
+  :where(.ui-page-scope :focus-visible, .ui-table-scope :focus-visible, .ui-portal-scope :focus-visible) {
+    outline: var(--ui-table-focus-width) solid var(--ui-table-accent); outline-offset: var(--ui-table-focus-offset);
+  }
+  .ui-table-scope, .ui-portal-scope {
+    color: var(--ui-table-text); font-family: var(--ui-type-body-font-family);
+    font-size: var(--ui-type-body-font-size); font-weight: var(--ui-type-body-font-weight);
+    line-height: var(--ui-type-body-line-height); letter-spacing: var(--ui-type-body-letter-spacing);
+    text-transform: var(--ui-type-body-text-transform); min-width: 0; color-scheme: light;
+  }
+  .ui-table-scope { width: 100%; }
+  :where(.ui-table-scope, .ui-portal-scope) a { color: var(--ui-table-accent); }
+  :where(.ui-page-scope, .ui-table-scope, .ui-portal-scope) :is(code, pre) {
+    font-family: var(--ui-type-mono-font-family); font-size: var(--ui-type-mono-font-size);
+    font-weight: var(--ui-type-mono-font-weight); line-height: var(--ui-type-mono-line-height);
+    letter-spacing: var(--ui-type-mono-letter-spacing); text-transform: var(--ui-type-mono-text-transform);
+  }
+  /* Shared form controls keep their public APIs; styling is local to these scopes. */
+  :where(.ui-page-scope, .ui-table-scope, .ui-portal-scope) :is(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="range"], [type="file"], [id^="react-select-"])) {
+    background: var(--ui-table-input-background); color: var(--ui-table-input-text);
+    border: var(--ui-table-border-width) solid var(--ui-table-input-border); border-radius: var(--ui-table-input-radius);
+    font: inherit; min-height: var(--ui-table-control-height); padding: var(--ui-table-control-padding);
+  }
+  :where(.ui-page-scope, .ui-table-scope, .ui-portal-scope) :is(input, textarea)::placeholder { color: var(--ui-table-muted); opacity: 1; }
+  :where(.ui-table-scope, .ui-portal-scope) :where(input, select, textarea):focus-visible {
+    outline: var(--ui-table-focus-width) solid var(--ui-table-accent); outline-offset: var(--ui-table-focus-offset); box-shadow: none;
+  }
+  .ui-button, .ui-icon-button, .ui-sort-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-table-control-gap);
+    min-height: var(--ui-table-control-height); padding: 0.4375rem 0.9375rem; cursor: pointer;
+    border: var(--ui-table-border-width) solid var(--ui-table-border); border-radius: var(--ui-table-input-radius);
+    background: var(--ui-table-input-background); color: var(--ui-table-text);
+    font-family: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1.25;
+    transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+  }
+  .ui-button:hover:not(:disabled), .ui-icon-button:hover:not(:disabled), .ui-sort-button:hover { background: var(--ui-table-hover-background); }
+  .ui-button-primary, .ui-icon-button[aria-pressed="true"] { background: var(--ui-table-accent); color: var(--ui-table-accent-foreground); border-color: var(--ui-table-accent); }
+  .ui-button-primary:hover:not(:disabled) { background: var(--ui-table-accent); opacity: 0.9; }
+  .ui-button:disabled, .ui-icon-button:disabled { cursor: not-allowed; background: var(--ui-table-disabled-background); color: var(--ui-table-disabled-text); border-color: var(--ui-table-border); opacity: 0.55; }
+  .ui-icon-button { width: var(--ui-table-control-height); height: var(--ui-table-control-height); padding: 0; flex-shrink: 0; }
+  .ui-icon-button svg, .ui-button svg, .ui-control-icon { width: var(--ui-table-icon-size); height: var(--ui-table-icon-size); flex-shrink: 0; }
+  .ui-sort-button { min-height: 0; padding: 0.125rem; border-color: var(--ui-table-sort-border); color: var(--ui-table-muted); background: transparent; }
+  .ui-sort-button svg { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+  .ui-sort-button[aria-pressed="true"] { color: var(--ui-table-accent); }
+  .ui-checkbox { accent-color: var(--ui-table-accent); width: var(--ui-table-icon-size); height: var(--ui-table-icon-size); cursor: pointer; }
+  .ui-filter-panel {
+    display: flex; flex-direction: column; flex-shrink: 0; gap: 1rem;
+    width: var(--ui-table-filter-width); max-width: 100%; padding: 1.25rem;
+    background: var(--ui-table-surface); color: var(--ui-table-text); border: var(--ui-table-border-width) solid var(--ui-table-border);
+    border-radius: var(--ui-table-radius); box-shadow: var(--ui-table-shadow);
+  }
+  .ui-filter-panel-cover { width: 100%; }
+  .ui-filter-icon-button {
+    display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0;
+    border: 1px solid transparent; border-radius: var(--ui-table-input-radius); background: transparent;
+    color: var(--ui-table-muted); cursor: pointer; transition: background-color 140ms ease, color 140ms ease;
+  }
+  .ui-filter-icon-button:hover { background: var(--ui-table-hover-background); color: var(--ui-table-text); }
+  .ui-range-label { background: var(--ui-table-accent); color: var(--ui-table-accent-foreground); border-radius: var(--ui-table-input-radius); padding: var(--ui-table-control-gap); font-size: var(--ui-type-caption-font-size); }
+  .ui-range-track { background: var(--ui-table-border); }
+  .ui-range-fill { background: var(--ui-table-accent); }
+  .ui-range-input::-webkit-slider-thumb { background: var(--ui-table-accent); }
+  .ui-range-input::-moz-range-thumb { background: var(--ui-table-accent); }
+  .ui-muted { color: var(--ui-table-muted); }
+  @media (max-width: 640px) { .ui-table-scope { flex-direction: column; } .ui-filter-panel { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.ui-page-scope, .ui-table-scope, .ui-portal-scope), :where(.ui-page-scope, .ui-table-scope, .ui-portal-scope) * {
+      scroll-behavior: auto !important; transition: none !important; animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .ui-form-input { background: var(--ui-table-input-background); color: var(--ui-table-input-text); border: var(--ui-table-border-width) solid var(--ui-table-border); border-radius: var(--ui-table-input-radius); min-height: var(--ui-table-control-height); padding: 0.4375rem 0.75rem; font-family: var(--ui-type-table-cell-font-family); font-size: var(--ui-type-table-cell-font-size); transition: border-color 140ms ease; }
+  .ui-form-input:hover:not(:disabled) { border-color: var(--ui-table-input-border); }
+  .ui-input-clear { position: absolute; inset-inline-end: 0.375rem; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border: 0; border-radius: var(--ui-table-input-radius); background: transparent; color: var(--ui-table-muted); cursor: pointer; }
+  .ui-input-clear:hover { background: var(--ui-table-hover-background); color: var(--ui-table-text); }
+  .ui-select-clear { inset-inline-end: 1.85rem; z-index: 2; }
+  .ui-form-field { display: flex; flex-direction: column; gap: 0.375rem; }
+  .ui-form-label { color: var(--ui-table-text); font-size: 0.8125rem; font-weight: 500; }
+  .ui-filter-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: var(--ui-table-border-width) solid var(--ui-table-row-border); }
+  .ui-filter-actions { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-top: 0.875rem; margin-top: 0.25rem; border-top: var(--ui-table-border-width) solid var(--ui-table-row-border); }
+  .ui-range-group { display: flex; flex-direction: column; gap: 0.25rem; }
+  .ui-range-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .ui-range-value { font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; padding: 0.125rem 0.5rem; border-radius: 9999px; background: var(--ui-table-chip-background); color: var(--ui-table-chip-text); }
+  .ui-range-extents { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .ui-range { position: relative; height: 1.75rem; }
+  .ui-range-track, .ui-range-fill { position: absolute; top: 50%; transform: translateY(-50%); height: 4px; border-radius: 9999px; }
+  .ui-range-track { inset-inline: 0; }
+  .ui-range-input { pointer-events: none; position: absolute; inset-inline-start: 0; top: 50%; width: 100%; height: 1.75rem; transform: translateY(-50%); appearance: none; background: transparent; margin: 0; }
+  .ui-range-input::-webkit-slider-thumb { pointer-events: auto; appearance: none; height: 1rem; width: 1rem; border-radius: 50%; border: 2px solid var(--ui-table-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); cursor: pointer; transition: transform 120ms ease; }
+  .ui-range-input::-webkit-slider-thumb:hover { transform: scale(1.1); }
+  .ui-range-input::-moz-range-thumb { pointer-events: auto; height: 1rem; width: 1rem; border-radius: 50%; border: 2px solid var(--ui-table-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); cursor: pointer; }
+  .ui-modal-backdrop { background: var(--ui-table-backdrop, #111b2eb3); padding: var(--ui-table-toolbar-padding, 1rem); backdrop-filter: blur(3px); }
+  .ui-modal-surface { background: var(--ui-table-surface, #ffffff); color: var(--ui-table-text, #111827); border: var(--ui-table-border-width, 1px) solid var(--ui-table-border, #e5e7eb); border-radius: var(--ui-table-radius, .75rem); box-shadow: var(--ui-table-popover-shadow, none); width: min(100%, 48rem); max-height: 90vh; overflow: auto; }
+  .ui-modal-header, .ui-modal-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.625rem; padding: 1rem 1.25rem; }
+  .ui-modal-header { border-bottom: var(--ui-table-border-width, 1px) solid var(--ui-table-row-border, #f3f4f6); }
+  .ui-modal-footer { border-top: var(--ui-table-border-width, 1px) solid var(--ui-table-row-border, #f3f4f6); justify-content: flex-end; background: var(--ui-table-footer-background, #ffffff); }
+  .ui-modal-body { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem; overflow-y: auto; max-height: 70vh; }
+  .ui-modal-image { max-height: 85vh; max-width: 90vw; object-fit: contain; border-radius: var(--ui-table-radius, .875rem); }
+  .ui-calendar-popover { background: var(--ui-table-popover-background); color: var(--ui-table-text); box-shadow: var(--ui-table-popover-shadow); border: var(--ui-table-border-width) solid var(--ui-table-border); border-radius: var(--ui-table-input-radius); padding: var(--ui-table-control-padding); }
+  .ui-calendar-popover .rdp { --rdp-accent-color: var(--ui-table-accent); --rdp-accent-color-dark: var(--ui-table-accent); --rdp-background-color: var(--ui-table-hover-background); --rdp-background-color-dark: var(--ui-table-hover-background); --rdp-outline: var(--ui-table-focus-width) solid var(--ui-table-accent); --rdp-cell-size: var(--ui-table-control-height); }
+}
+@layer components {
+  .ui-switch { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; width: calc(var(--ui-table-icon-size) * 2); height: calc(var(--ui-table-icon-size) + var(--ui-table-control-gap)); border: var(--ui-table-border-width) solid var(--ui-table-input-border); border-radius: var(--ui-table-radius); background: var(--ui-table-input-background); }
+  .ui-switch[aria-checked="true"] { background: var(--ui-table-accent); border-color: var(--ui-table-accent); }
+  .ui-switch-thumb { display: block; width: var(--ui-table-icon-size); height: var(--ui-table-icon-size); border-radius: 50%; background: var(--ui-table-muted); }
+  .ui-switch[aria-checked="true"] .ui-switch-thumb { margin-inline-start: auto; background: var(--ui-table-accent-foreground); }
+  .ui-month-trigger { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-table-control-gap); width: 100%; min-height: var(--ui-table-control-height); padding: var(--ui-table-control-padding); border: var(--ui-table-border-width) solid var(--ui-table-input-border); border-radius: var(--ui-table-input-radius); background: var(--ui-table-input-background); color: var(--ui-table-input-text); }
+  .ui-month-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-table-control-gap); }
+  .ui-month-button { min-height: var(--ui-table-control-height); border-radius: var(--ui-table-input-radius); color: var(--ui-table-text); }
+  .ui-month-button:hover { background: var(--ui-table-hover-background); }
+  .ui-month-button[aria-pressed="true"] { background: var(--ui-table-accent); color: var(--ui-table-accent-foreground); }
+}
+@layer components {
+  .ui-page-empty { padding: var(--ui-page-padding); text-align: center; color: var(--ui-page-muted); }
+  .ui-theme-switcher {
+    display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.1875rem 0.375rem;
+    background: var(--ui-table-hover-background, var(--ui-page-surface)); color: var(--ui-page-text);
+    border: 1px solid var(--ui-page-border); border-radius: var(--ui-table-input-radius, 0.5rem);
+  }
+  .ui-theme-switcher__label { font-size: 0.6875rem; font-weight: 500; color: var(--ui-page-muted); padding-inline-start: 0.25rem; }
+  .ui-theme-switcher__select {
+    min-height: 1.75rem; height: 1.75rem; padding: 0 0.5rem; font-size: 0.75rem; font-weight: 500; cursor: pointer;
+    background: var(--ui-page-surface); color: var(--ui-page-text);
+    border: 1px solid transparent; border-radius: calc(var(--ui-table-input-radius, 0.5rem) - 2px);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .ui-theme-switcher__select:hover { border-color: var(--ui-page-border); }
+  .ui-theme-switcher__select:focus-visible { outline: 2px solid var(--ui-page-accent); outline-offset: 2px; }
+}
+@layer components {
+  .ui-hour-select { width: calc(var(--ui-table-control-height) * 3); }
+}
+@layer components {
+  .ui-button-danger, .ui-button-danger:hover { background: var(--ui-table-danger); color: var(--ui-table-danger-foreground); border-color: var(--ui-table-danger); }
+  .ui-button-success, .ui-button-success:hover { background: var(--ui-table-success); color: var(--ui-table-success-foreground); border-color: var(--ui-table-success); }
+  .ui-button-warning, .ui-button-warning:hover { background: var(--ui-table-warning); color: var(--ui-table-warning-foreground); border-color: var(--ui-table-warning); }
+  .ui-danger-text { color: var(--ui-table-danger); }
+}
+@layer components {
+  .ui-select-check { color: var(--ui-table-accent, #1d4ed8); width: var(--ui-table-icon-size, 1.25rem); height: var(--ui-table-icon-size, 1.25rem); }
+  .ui-form-help { color: var(--ui-table-muted); font-size: var(--ui-type-caption-font-size); }
+  .ui-form-error { display: flex; gap: var(--ui-table-control-gap); color: var(--ui-table-danger); font-size: var(--ui-type-caption-font-size); }
+  .ui-password-toggle { position: absolute; inset-inline-end: var(--ui-table-control-padding); color: var(--ui-table-muted); border-radius: var(--ui-table-input-radius); }
+}

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDialogFocus } from "../../../ui-theme/useDialogFocus";
+import { ThemePortalScope } from "../../../ui-theme";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { IoIosClose } from "react-icons/io";
@@ -46,6 +48,9 @@ export default function ExportModal({
   showPaginationScopes = true,
 }: Props) {
   const { t } = useTranslation();
+  const exportGroup = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, panel, close);
 
   // Initialize with all fields selected using useMemo
   const defaultSelectedFields = useMemo(
@@ -104,30 +109,28 @@ export default function ExportModal({
   if (!isOpen) return null;
 
   const modal = (
-    <div
-      className="__className_a182b8 fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-[60]"
+    <ThemePortalScope><div
+      className="ui-modal-backdrop fixed inset-0 flex items-center justify-center z-[60]"
       onClick={close}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-md shadow-lg w-11/12 md:w-3/4 lg:w-1/2 xl:w-2/5 max-w-full max-h-[90vh] overflow-hidden"
+        className="ui-modal-surface" ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Export")}
       >
-        <div className="flex justify-between items-center px-6 py-4 border-b">
-          <h2 className="text-xl font-semibold">
+        <div className="ui-modal-header">
+          <h2 className="ui-type-h4">
             {t("Export {{name}}", { name: schemaName })}
           </h2>
-          <IoIosClose
-            className="text-3xl cursor-pointer hover:bg-gray-100 rounded-full"
-            onClick={close}
-          />
+          <button type="button" className="ui-filter-icon-button" onClick={close} aria-label={t("Close export")}><IoIosClose className="ui-control-icon" /></button>
         </div>
 
-        <div className="flex flex-col gap-4 p-6 overflow-y-auto max-h-[70vh]">
-          <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="font-semibold text-lg">{t("Select Fields")}</h3>
+        <div className="ui-modal-body">
+          <div className="flex justify-between items-center border-b border-[var(--ui-table-row-border)] pb-3">
+            <h3 className="ui-type-h5">{t("Select Fields")}</h3>
             <GenericButton
               onClick={handleSelectAll}
-              className="text-sm px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white border-blue-500"
+              variant="outline"
+              size="sm"
             >
               {selectedFields.length === fields.length
                 ? t("Deselect All")
@@ -135,13 +138,14 @@ export default function ExportModal({
             </GenericButton>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-[300px] overflow-y-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-[300px] overflow-y-auto">
             {fields.map((field) => (
               <div
                 key={field.name}
-                className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded"
+                className="ui-table-menu-item flex items-center gap-2 p-2 rounded"
               >
                 <CheckSwitch
+                  label={t(getFieldLabel(field))}
                   checked={selectedFields.includes(field.name)}
                   onChange={() => handleToggleField(field.name)}
                 />
@@ -157,12 +161,12 @@ export default function ExportModal({
           </div>
 
           <div className="border-t pt-4 mt-2 flex flex-col gap-3">
-            <h3 className="font-semibold text-lg">{t("Export Scope")}</h3>
+            <h3 className="ui-type-h5">{t("Export Scope")}</h3>
             <div className="flex flex-col gap-2">
               <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
                 <input
                   type="radio"
-                  name="exportScope"
+                  name={exportGroup}
                   value="all"
                   checked={exportScope === "all"}
                   onChange={() => setExportScope("all")}
@@ -172,10 +176,10 @@ export default function ExportModal({
               </label>
 
               {showPaginationScopes && (
-                <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                <label className="ui-table-menu-item flex items-center gap-2 cursor-pointer p-2 rounded">
                   <input
                     type="radio"
-                    name="exportScope"
+                    name={exportGroup}
                     value="currentPage"
                     checked={exportScope === "currentPage"}
                     onChange={() => setExportScope("currentPage")}
@@ -188,10 +192,10 @@ export default function ExportModal({
               )}
 
               {showPaginationScopes && (
-                <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                <label className="ui-table-menu-item flex items-center gap-2 cursor-pointer p-2 rounded">
                   <input
                     type="radio"
-                    name="exportScope"
+                    name={exportGroup}
                     value="numberOfPages"
                     checked={exportScope === "numberOfPages"}
                     onChange={() => setExportScope("numberOfPages")}
@@ -216,9 +220,9 @@ export default function ExportModal({
                         )
                       )
                     }
-                    className="border border-gray-300 rounded px-3 py-1.5 w-20 text-sm focus:outline-none focus:border-blue-500"
+                    className="ui-form-input"
                   />
-                  <span className="text-sm text-gray-600">
+                  <span className="ui-muted">
                     {t("of")} {totalPages} {t("pages")}
                   </span>
                 </div>
@@ -226,14 +230,15 @@ export default function ExportModal({
             </div>
           </div>
 
-          <div className="border-t pt-4 mt-2 flex flex-col gap-3">
-            <h3 className="font-semibold text-lg">{t("Options")}</h3>
-            <div className="flex items-center gap-4">
+          <div className="border-t border-[var(--ui-table-row-border)] pt-4 mt-2 flex flex-col gap-3">
+            <h3 className="ui-type-h5">{t("Options")}</h3>
+            <div className="flex flex-wrap items-center gap-4">
               <div
                 className="flex items-center gap-2 cursor-pointer"
                 onClick={() => setIncludeSearch(!includeSearch)}
               >
                 <CheckSwitch
+                  label={t("Include Current Search")}
                   checked={includeSearch}
                   onChange={() => setIncludeSearch(!includeSearch)}
                 />
@@ -244,6 +249,7 @@ export default function ExportModal({
                 onClick={() => setIncludeFilters(!includeFilters)}
               >
                 <CheckSwitch
+                  label={t("Include Active Filters")}
                   checked={includeFilters}
                   onChange={() => setIncludeFilters(!includeFilters)}
                 />
@@ -253,23 +259,23 @@ export default function ExportModal({
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 px-6 py-4 border-t bg-gray-50">
+        <div className="ui-modal-footer">
           <GenericButton
             onClick={close}
-            className="bg-gray-500 hover:bg-gray-600 text-white"
+            variant="outline"
           >
             {t("Cancel")}
           </GenericButton>
           <GenericButton
             onClick={handleExport}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            variant="primary"
             disabled={selectedFields.length === 0}
           >
             {t("Export")}
           </GenericButton>
         </div>
       </div>
-    </div>
+    </div></ThemePortalScope>
   );
 
   return typeof document === "undefined"

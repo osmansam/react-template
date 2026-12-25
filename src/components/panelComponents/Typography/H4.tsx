@@ -1,19 +1,4 @@
-import React from "react";
-
-interface H4Props {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function H4({ className = "", ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h4 {...props} className={`ui-type-h4 ${className}`.trim()} />;
 }
-
-const H4: React.FC<H4Props> = ({ children, className = "" }) => {
-  return (
-    <h4
-      className={`text-lg font-medium ${className}`}
-      style={{ lineHeight: "27px" }}
-    >
-      {children}
-    </h4>
-  );
-};
-
-export default H4;

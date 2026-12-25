@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FcGoogle } from "react-icons/fc";
+import { FiAlertCircle, FiRefreshCw } from "react-icons/fi";
 import { toast } from "react-toastify";
 import { GenericButton } from "../components/panelComponents/FormElements/GenericButton";
 import TextInput from "../components/panelComponents/FormElements/TextInput";
-import { H1, H5 } from "../components/panelComponents/Typography";
 import { useUserContext } from "../context/User.context";
 import { useTenantProject } from "../hooks/useTenantProject";
 import {
@@ -13,29 +13,119 @@ import {
   useLoginConfig,
   useRegister,
 } from "../utils/api/auth";
-import {
-  redirectAfterGoogleLogin,
-} from "./googleCallbackAuth";
+import { getApiErrorMessage } from "../utils/api/errorMessage";
+import { redirectAfterGoogleLogin } from "./googleCallbackAuth";
 import { setProjectSessionItem } from "../utils/projectSessionStorage";
 import { useBranding } from "../context/useBranding";
 import { BrandedImage } from "../components/BrandedImage";
+import { Logo } from "../components/Logo";
 import { loginBranding } from "../components/brandingSelection";
+
+interface RuntimeAuthShellProps {
+  branding: ReturnType<typeof loginBranding>;
+  tenant: string | null;
+  project: string | null;
+  children: ReactNode;
+}
+
+function RuntimeAuthShell({
+  branding,
+  tenant,
+  project,
+  children,
+}: RuntimeAuthShellProps) {
+  const { t } = useTranslation();
+  const productName = branding?.displayName || t("AutoTable Studio");
+
+  return (
+    <main className="rt-auth">
+      <aside className="rt-auth__context" aria-label={t("Workspace access")}>
+        <div className="rt-auth__brand">
+          {branding?.logoUrl ? (
+            <BrandedImage
+              src={branding.logoUrl}
+              alt={branding.logoAlt}
+              className="h-8 max-w-40"
+              fallbackSize={32}
+            />
+          ) : (
+            <Logo size={34} />
+          )}
+          <strong>{productName}</strong>
+        </div>
+
+        <div className="rt-auth__intro">
+          <p className="rt-auth__eyebrow">{t("Workspace access")}</p>
+          <h2>{t("Sign in to continue to your workspace.")}</h2>
+          {(tenant || project) && (
+            <dl className="rt-auth__scope">
+              {tenant && (
+                <>
+                  <dt>{t("Workspace")}</dt>
+                  <dd>{tenant}</dd>
+                </>
+              )}
+              {project && (
+                <>
+                  <dt>{t("Project")}</dt>
+                  <dd>{project}</dd>
+                </>
+              )}
+            </dl>
+          )}
+          <p className="rt-auth__note">
+            {t(
+              "Use the credentials provided for this workspace. Your session stays scoped to this tenant and project.",
+            )}
+          </p>
+        </div>
+
+        <p className="rt-auth__footnote">{t("AutoTable Studio")}</p>
+      </aside>
+
+      <section className="rt-auth__panel" aria-labelledby="runtime-auth-title">
+        <div className="rt-auth__body">{children}</div>
+      </section>
+    </main>
+  );
+}
 
 const Login = () => {
   const { t } = useTranslation();
-  const { data: loginConfig, isLoading, isError } = useLoginConfig();
+  const {
+    data: loginConfig,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useLoginConfig();
   const popupCleanup = useRef<() => void>();
   useEffect(() => () => popupCleanup.current?.(), []);
-  const { buildPath, scope } = useTenantProject();
+  const { buildPath, scope, tenant, project } = useTenantProject();
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const errorRef = useRef<HTMLDivElement>(null);
   const { setUser } = useUserContext();
   const effectiveBranding = loginBranding(useBranding());
 
-  // Don't pass redirectPath - let useLogin determine the first page automatically
-  const { login, isPending: loginPending } = useLogin();
-  const { register, isPending: registerPending } = useRegister();
+  useEffect(() => {
+    if (submitError) errorRef.current?.focus();
+  }, [submitError]);
 
+  // Don't pass redirectPath - let useLogin determine the first page automatically
+  const { login, isPending: loginPending } = useLogin(undefined, (error) =>
+    setSubmitError(
+      getApiErrorMessage(error, t("Login failed. Please try again.")),
+    ),
+  );
+  const { register, isPending: registerPending } = useRegister(
+    undefined,
+    (error) =>
+      setSubmitError(
+        getApiErrorMessage(error, t("Registration failed. Please try again.")),
+      ),
+  );
 
   const handleInputChange = (fieldName: string, value: string) => {
     setFormData((prev) => ({ ...prev, [fieldName]: value }));
@@ -44,8 +134,12 @@ const Login = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (loginPending || registerPending) return;
+    setSubmitError("");
     if (isRegisterMode) {
-      register({ ...formData, schemaName: loginConfig?.schemaName || "" });
+      register({
+        ...formData,
+        schemaName: loginConfig?.schemaName || "",
+      });
     } else {
       login(formData);
     }
@@ -60,7 +154,9 @@ const Login = () => {
 
     popupCleanup.current?.();
     const baseUrl = import.meta.env.VITE_API_URL.replace(/\/$/, "");
-    const prefix = scope ? `/${encodeURIComponent(scope.tenant)}/${encodeURIComponent(scope.project)}` : "";
+    const prefix = scope
+      ? `/${encodeURIComponent(scope.tenant)}/${encodeURIComponent(scope.project)}`
+      : "";
     const googleLoginUrl = `${baseUrl}${prefix}/auth/google/login`;
 
     const popup = window.open(
@@ -69,7 +165,12 @@ const Login = () => {
       `width=${width},height=${height},left=${left},top=${top}`,
     );
 
-    if (!popup) return;
+    if (!popup) {
+      setSubmitError(
+        t("Unable to open the Google sign-in window. Allow pop-ups and try again."),
+      );
+      return;
+    }
 
     // Listen for messages from the popup
     const handleMessage = (event: MessageEvent) => {
@@ -86,6 +187,7 @@ const Login = () => {
         popup.close();
       } else if (event.data?.type === "GOOGLE_AUTH_ERROR") {
         toast.error(t("Google login failed"));
+        setSubmitError(t("Google login failed"));
         if (popup) popup.close();
       }
     };
@@ -105,29 +207,60 @@ const Login = () => {
     };
   };
 
-  if (isLoading || !loginConfig) {
-    if (isError) {
-      return (
-        <div className="flex items-center justify-center h-screen bg-gray-50">
-          <div className="text-center p-8 bg-white rounded-lg shadow-md">
-            <h2 className="text-xl font-bold text-red-600 mb-2">
-              Configuration Error
-            </h2>
-            <p className="text-gray-600">
-              No authentication configuration found for this project.
-            </p>
-          </div>
-        </div>
-      );
-    }
+  const toggleRegisterMode = () => {
+    setSubmitError("");
+    setIsRegisterMode((previous) => !previous);
+    setFormData({});
+  };
 
+  if (isError && !loginConfig) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50">
-        <div className="animate-pulse flex flex-col items-center">
-          <div className="h-12 w-12 bg-gray-200 rounded-full mb-4"></div>
-          <div className="h-4 w-32 bg-gray-200 rounded"></div>
+      <RuntimeAuthShell
+        branding={effectiveBranding}
+        tenant={tenant}
+        project={project}
+      >
+        <p className="rt-auth__eyebrow">{t("Workspace access")}</p>
+        <div className="rt-auth__state" role="alert">
+          <span className="rt-auth__state-icon" aria-hidden="true">
+            <FiAlertCircle size={18} />
+          </span>
+          <h1 id="runtime-auth-title">
+            {t("Sign-in is temporarily unavailable")}
+          </h1>
+          <p>
+            {t(
+              "No sign-in configuration could be loaded for this workspace. Try again, or contact your workspace administrator.",
+            )}
+          </p>
+          <GenericButton
+            type="button"
+            variant="primary"
+            isLoading={isFetching}
+            onClick={() => void refetch()}
+            iconLeft={<FiRefreshCw aria-hidden="true" />}
+          >
+            {t("Try again")}
+          </GenericButton>
         </div>
-      </div>
+      </RuntimeAuthShell>
+    );
+  }
+
+  if (isLoading || !loginConfig) {
+    return (
+      <RuntimeAuthShell
+        branding={effectiveBranding}
+        tenant={tenant}
+        project={project}
+      >
+        <p className="rt-auth__eyebrow">{t("Workspace access")}</p>
+        <h1 id="runtime-auth-title">{t("Preparing sign in")}</h1>
+        <div className="rt-auth__state" role="status" aria-live="polite">
+          <span className="rt-auth__spinner" aria-hidden="true" />
+          <p>{t("Loading sign-in options…")}</p>
+        </div>
+      </RuntimeAuthShell>
     );
   }
 
@@ -136,117 +269,108 @@ const Login = () => {
     : loginConfig.loginFields;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div className="p-8">
-          <div className="text-center mb-10">
-            {effectiveBranding && (
-              <div className="mb-6">
-                <div className="mx-auto flex h-16 max-w-48 items-center justify-center">
-                  <BrandedImage
-                    src={effectiveBranding.logoUrl}
-                    alt={effectiveBranding.logoAlt}
-                    className="max-h-16 max-w-48"
-                    fallbackSize={48}
-                  />
-                </div>
-                <p className="mt-3 text-sm font-semibold text-gray-800">
-                  {effectiveBranding.displayName}
-                </p>
-              </div>
-            )}
-            <H1 className="text-3xl font-bold text-gray-900 mb-2">
-              {isRegisterMode ? t("Create Account") : t("Welcome Back")}
-            </H1>
-            <H5 className="text-gray-500 font-normal">
-              {isRegisterMode
-                ? t("Sign up to get started")
-                : t("Please sign in to continue")}
-            </H5>
-          </div>
+    <RuntimeAuthShell
+      branding={effectiveBranding}
+      tenant={tenant}
+      project={project}
+    >
+      <p className="rt-auth__eyebrow">
+        {effectiveBranding?.displayName || t("AutoTable Studio")}
+      </p>
+      <h1 id="runtime-auth-title">
+        {isRegisterMode ? t("Create Account") : t("Welcome Back")}
+      </h1>
+      <p className="rt-auth__subtitle">
+        {isRegisterMode
+          ? t("Create your account to get started.")
+          : t("Sign in to continue.")}
+      </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {fieldsToShow.map((field) => (
-              <TextInput
-                key={field.name}
-                label={getLoginConfigFieldLabel(field)}
-                name={field.name}
-                autoComplete={field.isHashed ? (isRegisterMode ? "new-password" : "current-password") : "username"}
-                type={field.isHashed ? "password" : "text"}
-                value={formData[field.name] || ""}
-                onChange={(val) => handleInputChange(field.name, val)}
-                placeholder={t(`Enter your ${field.name}`)}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 bg-gray-50 focus:bg-white"
-              />
-            ))}
+      {submitError && (
+        <div
+          ref={errorRef}
+          role="alert"
+          tabIndex={-1}
+          className="rt-auth__alert"
+        >
+          <FiAlertCircle size={16} aria-hidden="true" />
+          <span>{submitError}</span>
+        </div>
+      )}
 
-            <GenericButton
-              type="submit"
-              isLoading={loginPending || registerPending}
-              aria-busy={loginPending || registerPending}
-              variant="primary"
-              className="w-full py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg"
-              style={effectiveBranding ? { backgroundColor: effectiveBranding.primaryColor } : undefined}
+      <form onSubmit={handleSubmit} className="rt-auth__form" noValidate>
+        {fieldsToShow.map((field) => (
+          <TextInput
+            key={field.name}
+            label={getLoginConfigFieldLabel(field)}
+            name={field.name}
+            autoComplete={
+              field.isHashed
+                ? isRegisterMode
+                  ? "new-password"
+                  : "current-password"
+                : "username"
+            }
+            type={field.isHashed ? "password" : "text"}
+            value={formData[field.name] || ""}
+            onChange={(val) => handleInputChange(field.name, val)}
+            placeholder={t(`Enter your ${field.name}`)}
+            className="rt-auth__input"
+          />
+        ))}
+
+        <GenericButton
+          type="submit"
+          isLoading={loginPending || registerPending}
+          aria-busy={loginPending || registerPending}
+          variant="primary"
+          size="lg"
+          fullWidth
+          className="rt-auth__submit"
+          style={
+            effectiveBranding
+              ? { backgroundColor: effectiveBranding.primaryColor }
+              : undefined
+          }
+        >
+          {isRegisterMode ? t("Sign Up") : t("Sign In")}
+        </GenericButton>
+      </form>
+
+      {loginConfig.isGoogleLoginActive && (
+        <>
+          <div className="rt-auth__divider">{t("Or continue with")}</div>
+          <div>
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="rt-auth__google"
             >
-              {isRegisterMode ? t("Sign Up") : t("Sign In")}
-            </GenericButton>
-          </form>
-
-          {loginConfig.isGoogleLoginActive && (
-          <div className="mt-8">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">
-                  {t("Or continue with")}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <button
-                onClick={handleGoogleLogin}
-                className="w-full flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-              >
-                <FcGoogle className="h-6 w-6 mr-2" />
-                <span>{t("Sign in with Google")}</span>
-              </button>
-            </div>
+              <FcGoogle className="h-5 w-5" aria-hidden="true" />
+              <span>{t("Sign in with Google")}</span>
+            </button>
           </div>
-          )}
-        </div>
-        <div className="px-8 py-4 bg-gray-50 border-t border-gray-100 text-center">
-          {loginConfig.isRegisterActive ? (
-            <p className="text-sm text-gray-600">
-              {isRegisterMode
-                ? t("Already have an account?")
-                : t("Don't have an account?")}{" "}
-              <button
-                onClick={() => {
-                  setIsRegisterMode(!isRegisterMode);
-                  setFormData({});
-                }}
-                className="font-medium text-indigo-600 hover:text-indigo-500"
-              >
-                {isRegisterMode ? t("Sign In") : t("Sign Up")}
-              </button>
-            </p>
-          ) : (
-            <p className="text-sm text-gray-600">
-              {t("Don't have an account?")}{" "}
-              <a
-                href="#"
-                className="font-medium text-indigo-600 hover:text-indigo-500"
-              >
-                {t("Contact support")}
-              </a>
-            </p>
-          )}
-        </div>
+        </>
+      )}
+
+      <div className="rt-auth__switch">
+        {loginConfig.isRegisterActive ? (
+          <p>
+            {isRegisterMode
+              ? t("Already have an account?")
+              : t("Don't have an account?")}{" "}
+            <button type="button" onClick={toggleRegisterMode}>
+              {isRegisterMode ? t("Sign In") : t("Sign Up")}
+            </button>
+          </p>
+        ) : (
+          <p>
+            {t("Don't have an account?")}{" "}
+            {t("Contact your workspace administrator.")}
+          </p>
+        )}
       </div>
-    </div>
+    </RuntimeAuthShell>
   );
 };
 

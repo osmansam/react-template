@@ -288,7 +288,7 @@ export function useRowActions({
       className:
         actionConfig.buttonClassName ||
         actionConfig.className ||
-        "bg-blue-500 hover:text-blue-500 hover:border-blue-500",
+        "",
     };
   }, [
     t,

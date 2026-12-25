@@ -1,14 +1,4 @@
-import React from "react";
-
-interface H1Props {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function H1({ className = "", ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h1 {...props} className={`ui-type-h1 ${className}`.trim()} />;
 }
-
-const H1: React.FC<H1Props> = ({ children, className = "" }) => {
-  const combinedClassName = `text-3xl font-medium  ${className}`;
-
-  return <h1 className={combinedClassName}>{children}</h1>;
-};
-
-export default H1;

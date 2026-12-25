@@ -1,3 +1,4 @@
+import { Spinner } from "../common/PageState";
 import { useTenantProject } from "../hooks/useTenantProject";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -41,11 +42,11 @@ const GoogleCallback = () => {
   }, [buildPath, requestConfig, t]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="rounded-lg bg-white p-8 text-center shadow">
-        {status === "loading" && <p>{t("Processing...")}</p>}
+    <div className="flex min-h-screen items-center justify-center bg-white">
+      <div className="flex flex-col items-center gap-3 px-6 text-center text-sm text-neutral-600">
+        {status === "loading" && <><Spinner /><p role="status">{t("Processing...")}</p></>}
         {status === "success" && <p>{t("Login successful")}</p>}
-        {status === "error" && <p className="text-red-600">{t("Google login failed")}</p>}
+        {status === "error" && <p role="alert" className="text-error-600">{t("Google login failed")}</p>}
       </div>
     </div>
   );

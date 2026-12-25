@@ -151,18 +151,18 @@ const DistributionBlocks: React.FC<DistributionBlocksProps> = ({
   if (resolvedItems.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white px-6 py-5 shadow-sm">
+    <section className="h-full rounded-xl border border-[var(--ui-page-border,#e5e5e5)] bg-[var(--ui-page-surface,#fff)] p-5 shadow-xs">
       {title && (
-        <h3 className="mb-4 text-lg font-bold tracking-tight text-neutral-950">
+        <h3 className="mb-4 text-sm font-semibold text-[var(--ui-page-title,#171717)]">
           {resolveTemplate(title, context)}
         </h3>
       )}
 
       <div
-        className="mb-4 grid gap-3.5"
+        className="mb-6 grid gap-x-4 gap-y-3"
         style={{
           gridTemplateColumns:
-            "repeat(auto-fit, minmax(min(135px, 100%), 1fr))",
+            "repeat(auto-fit, minmax(min(84px, 100%), 1fr))",
         }}
       >
         {resolvedItems.map((item, index) => {
@@ -171,16 +171,18 @@ const DistributionBlocks: React.FC<DistributionBlocksProps> = ({
           return (
             <div
               key={`${item.label || "distribution-tile"}-${index}`}
-              className="min-h-[76px] rounded-lg bg-neutral-50 px-3.5 py-3 text-center flex flex-col justify-center"
+              className="flex min-w-0 flex-col"
             >
               <div
-                className="truncate text-2xl font-bold leading-8 tracking-tight"
-                style={{ color }}
+                className="truncate text-xl font-semibold leading-7 tracking-tight text-[var(--ui-page-title,#171717)]"
               >
                 {resolveTemplate(item.value, itemContext)}
               </div>
-              <div className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+              <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-[var(--ui-page-muted,#737373)]">
+                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                <span className="truncate">
                 {resolveTemplate(item.label, itemContext)}
+                </span>
               </div>
             </div>
           );
@@ -195,15 +197,15 @@ const DistributionBlocks: React.FC<DistributionBlocksProps> = ({
           const width = parsePercent(resolvedPercent);
           return (
             <div key={`${item.label || "distribution-row"}-${index}`}>
-              <div className="mb-1 flex items-center justify-between gap-4 text-sm font-semibold text-neutral-500">
+              <div className="mb-1.5 flex items-center justify-between gap-4 text-sm text-[var(--ui-page-text,#171717)]">
                 <span className="min-w-0 truncate">
                   {resolveTemplate(item.label, itemContext)}
                 </span>
-                <span className="shrink-0">{formatPercent(resolvedPercent)}</span>
+                <span className="shrink-0 tabular-nums text-[var(--ui-page-muted,#737373)]">{formatPercent(resolvedPercent)}</span>
               </div>
-              <div className="h-2.5 overflow-hidden rounded-md bg-neutral-200">
+              <div className="h-1.5 overflow-hidden rounded-full bg-[var(--ui-table-chip-background,#f5f5f5)]">
                 <div
-                  className="h-full rounded-md"
+                  className="h-full rounded-full"
                   style={{ width: `${width}%`, backgroundColor: color }}
                 />
               </div>

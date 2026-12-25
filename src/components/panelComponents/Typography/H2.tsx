@@ -1,16 +1,4 @@
-import React from "react";
-
-interface H2Props {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function H2({ className = "", ...props }: HTMLAttributes<HTMLHeadingElement>) {
+  return <h2 {...props} className={`ui-type-h2 ${className}`.trim()} />;
 }
-
-const H2: React.FC<H2Props> = ({ children, className = "" }) => {
-  return (
-    <h2 className={`text-2xl font-medium leading-9 ${className}`}>
-      {children}
-    </h2>
-  );
-};
-
-export default H2;

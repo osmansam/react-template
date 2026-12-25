@@ -1,18 +1,4 @@
-import React from "react";
-
-interface CaptionProps {
-  children: React.ReactNode;
-  className?: string;
+import type { HTMLAttributes } from "react";
+export default function Caption({ className = "", ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  return <p {...props} className={`ui-type-caption ${className}`.trim()} />;
 }
-
-const Caption: React.FC<CaptionProps> = ({ children, className = "" }) => {
-  const combinedClassName = `text-xs font-normal leading-5 ${className}`;
-
-  return (
-    <p className={combinedClassName} style={{ lineHeight: "19px" }}>
-      {children}
-    </p>
-  );
-};
-
-export default Caption;
