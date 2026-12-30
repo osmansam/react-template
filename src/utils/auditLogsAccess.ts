@@ -2,6 +2,7 @@ export interface AuditLogsAuthorizationConfig {
   isAuthorized: boolean;
   authorizeRole: string[];
   authorizeRoleNames?: string[];
+  includedInPlan?: boolean;
 }
 
 export interface AuditLogsUserLike {
@@ -22,7 +23,8 @@ export function canAccessAuditLogs(
   config: AuditLogsAuthorizationConfig | undefined,
   user: AuditLogsUserLike | undefined,
 ) {
-  if (!config) return false;
+  // Older servers do not send includedInPlan; only an explicit false hides the page.
+  if (!config || config.includedInPlan === false) return false;
   if (!config.isAuthorized) return true;
   const userRoleIds = getAuditLogUserRoleIds(user);
   const authorizedRoles = [
