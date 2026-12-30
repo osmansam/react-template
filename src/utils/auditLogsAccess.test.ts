@@ -39,6 +39,12 @@ describe("canAccessAuditLogs", () => {
     ).toBe(true);
   });
 
+  it("denies everyone only when the server says the plan excludes audit logs", () => {
+    const config = { isAuthorized: false, authorizeRole: [] };
+    expect(canAccessAuditLogs({ ...config, includedInPlan: false }, { role: "role-a" })).toBe(false);
+    expect(canAccessAuditLogs({ ...config, includedInPlan: true }, { role: "role-a" })).toBe(true);
+  });
+
   it("denies users whose role id is not authorized", () => {
     expect(
       canAccessAuditLogs(
