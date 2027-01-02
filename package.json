@@ -49,12 +49,12 @@
     "@tanstack/react-query": "^5.90.5",
     "@types/three": "^0.180.0",
     "autoprefixer": "^10.4.19",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "date-fns": "^3.6.0",
     "dayjs": "^1.11.10",
     "framer-motion": "^11.18.2",
     "gsap": "^3.15.0",
-    "i18next": "^23.11.5",
+    "i18next": "^26.3.4",
     "i18next-browser-languagedetector": "^8.0.0",
     "lucide-react": "^0.562.0",
     "matter-js": "^0.20.0",
@@ -66,10 +66,10 @@
     "react-color": "^2.19.3",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",
-    "react-i18next": "^14.1.2",
+    "react-i18next": "^17.0.4",
     "react-icons": "^5.2.1",
     "react-input-mask": "^2.0.4",
-    "react-router-dom": "^7.9.5",
+    "react-router-dom": "^7.18.5",
     "react-select": "^5.8.0",
     "react-toastify": "^10.0.5",
     "tailwindcss": "^3.4.4",
@@ -94,7 +94,7 @@
     "@typescript-eslint/eslint-plugin": "^7.13.1",
     "@typescript-eslint/parser": "^7.13.1",
     "@vitejs/plugin-react": "^4.3.1",
-    "@vitest/coverage-v8": "^2.1.9",
+    "@vitest/coverage-v8": "^3.2.7",
     "cross-env": "^10.1.0",
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.2",
@@ -104,10 +104,17 @@
     "postinstall-postinstall": "^2.1.0",
     "rollup-plugin-visualizer": "^7.0.1",
     "typescript": "^5.2.2",
-    "vite": "^5.3.1",
-    "vitest": "^2.1.9"
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
   },
   "resolutions": {
-    "glob": "^11.0.0"
+    "glob": "^15.0.21",
+    "@modelcontextprotocol/server": "2.4.0",
+    "node-gyp/tar": "^8.1.5",
+    "node-gyp": "patch:node-gyp@npm%3A12.1.0#~/.yarn/patches/node-gyp-npm-12.1.0-0690767ce9.patch",
+    "@typescript-eslint/typescript-estree/minimatch": "^11.0.8",
+    "jsdom/parse5": "^8.1.1",
+    "tinypool": "2.2.0",
+    "test-exclude/minimatch": "^11.0.8"
   }
 }
