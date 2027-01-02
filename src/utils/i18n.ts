@@ -31,7 +31,7 @@ export function createProjectTranslations() {
     ...i18n.options,
     lng: i18n.language,
     resources: structuredClone(resources),
-    initImmediate: false,
+    initAsync: false,
   });
   return instance;
 }
